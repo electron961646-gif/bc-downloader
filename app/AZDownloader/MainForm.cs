@@ -169,12 +169,7 @@ namespace AZDownloader
 			}));
 			toolStripMenuItem3.DropDownItems.Add(MenuItem("Check for &app update now", Keys.None, delegate
 			{
-				System.Threading.Thread thread = new System.Threading.Thread((System.Threading.ThreadStart)delegate
-				{
-					CheckForUpdate(force: true, report: true);
-				});
-				thread.IsBackground = true;
-				thread.Start();
+				CheckAppUpdateNow();
 			}));
 			toolStripMenuItem3.DropDownItems.Add(new ToolStripSeparator());
 			toolStripMenuItem3.DropDownItems.Add(MenuItem("&Options...", Keys.None, delegate
@@ -503,31 +498,99 @@ namespace AZDownloader
 
 		private void UpdateEngineNow()
 		{
-			if (YtDlpUpdater.Busy)
-			{
-				return;
-			}
-			countsLabel.Text = "Updating video engine (yt-dlp)...";
+			UpdateForm form = new UpdateForm("Update video engine");
+			form.Show(this);
+			form.SetStatus("Updating the video engine (yt-dlp)…", -1, "Asking GitHub for the newest yt-dlp. This usually takes 5-30 seconds.");
 			System.Threading.Thread thread = new System.Threading.Thread((System.Threading.ThreadStart)delegate
 			{
+				string before = Tools.GetVersion(Tools.YtDlp) ?? "not installed";
 				bool enabled = YtDlpUpdater.Enabled;
 				YtDlpUpdater.Enabled = true;
-				YtDlpUpdater.TryUpdate(afterFailure: false);
+				bool changed = YtDlpUpdater.TryUpdate(afterFailure: false);
 				YtDlpUpdater.Enabled = enabled;
-				string result = YtDlpUpdater.LastResult ?? "Done";
+				string after = Tools.GetVersion(Tools.YtDlp) ?? "not installed";
+				string result = YtDlpUpdater.LastResult ?? "";
+				bool ok = changed || result.IndexOf("up to date", StringComparison.OrdinalIgnoreCase) >= 0;
+				form.Finish(changed ? ("Updated: yt-dlp " + before + " → " + after) : (ok ? ("Already up to date: yt-dlp " + after) : "Couldn't update yt-dlp"), ok ? "Videos will use this version from now on." : result, ok);
+			});
+			thread.IsBackground = true;
+			thread.Start();
+		}
+
+		// "Check for app update now": a window answers at once and shows each step and the download %.
+		private void CheckAppUpdateNow()
+		{
+			UpdateForm form = new UpdateForm("A-Z Downloader update");
+			form.Show(this);
+			form.SetStatus("Checking for a new version…", -1, "Installed: " + Program.Version + "   ·   Source: github.com/" + settings.UpdateRepo);
+			bool finished = false;
+			Timer poll = new Timer
+			{
+				Interval = 300
+			};
+			poll.Tick += delegate
+			{
+				if (finished || form.IsDisposed)
+				{
+					poll.Stop();
+					poll.Dispose();
+					return;
+				}
+				if (AppUpdater.Working && !string.IsNullOrEmpty(AppUpdater.Status))
+				{
+					form.SetStatus(AppUpdater.Status, AppUpdater.Percent);
+				}
+			};
+			poll.Start();
+			System.Threading.Thread thread = new System.Threading.Thread((System.Threading.ThreadStart)delegate
+			{
 				try
 				{
-					BeginInvoke((Action)delegate
+					if (!settings.AutoUpdateApp)
 					{
-						MessageBox.Show(this, result, "A-Z Downloader", MessageBoxButtons.OK, MessageBoxIcon.Information);
+						settings.AutoUpdateApp = true;
+					}
+					AppUpdater.Release release = AppUpdater.CheckApp(settings, force: true);
+					finished = true;
+					if (release == null)
+					{
+						form.Finish("You have the latest version (" + Program.Version + ").", "Nothing to install. The app keeps checking by itself every week.", ok: true);
+						return;
+					}
+					form.Finish("Version " + release.Version + " is downloaded and verified.", (manager.ActiveCount > 0) ? "Downloads in progress will pause and resume after the update. The app restarts by itself." : "The app closes, installs it and opens again by itself (about 10-20 seconds).", ok: true, "Install now", delegate
+					{
+						form.SetStatus("Installing version " + release.Version + "…", -1, "The app will close and reopen by itself.");
+						InstallRelease(release);
 					});
 				}
-				catch (Exception)
+				catch (Exception ex)
 				{
+					finished = true;
+					form.Finish("Update check failed", ex.Message + "\nCheck the internet connection and try again.", ok: false);
 				}
 			});
 			thread.IsBackground = true;
 			thread.Start();
+		}
+
+		private void InstallRelease(AppUpdater.Release release)
+		{
+			try
+			{
+				manager.PauseAll();
+				manager.Save();
+				string text = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+				System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(release.SetupPath, "/S /run /D=" + text)
+				{
+					UseShellExecute = false
+				});
+				exiting = true;
+				Close();
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(this, "The update could not be started: " + ex.Message, "A-Z Downloader", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			}
 		}
 
 		private void AddDownloadCommands(ToolStripItemCollection items)
@@ -833,6 +896,7 @@ namespace AZDownloader
 					BeginInvoke((Action)delegate
 					{
 						pendingUpdate = release;
+						tray.ShowBalloonTip(4000, "A-Z Downloader " + release.Version + " is ready", "It installs by itself when no download is running (the app restarts).", ToolTipIcon.Info);
 						TryInstallPending();
 					});
 					return;

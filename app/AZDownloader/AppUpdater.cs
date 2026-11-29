@@ -27,6 +27,67 @@ namespace AZDownloader
 
 		private static readonly object gate = new object();
 
+		// What the updater is doing right now (shown by the update window; works for background checks too).
+		public static volatile string Status = "";
+
+		public static volatile int Percent = -1;
+
+		public static volatile bool Working;
+
+		private static void Report(string text, int percent)
+		{
+			Status = text;
+			Percent = percent;
+		}
+
+		private static string Sha256Of(string path)
+		{
+			using (SHA256 sha = SHA256.Create())
+			{
+				using (FileStream stream = File.OpenRead(path))
+				{
+					return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "");
+				}
+			}
+		}
+
+		private static void DownloadWithProgress(string url, string path, string label)
+		{
+			HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
+			req.UserAgent = "A-Z Downloader/" + Program.Version;
+			req.AllowAutoRedirect = true;
+			req.Timeout = 60000;
+			req.ReadWriteTimeout = 60000;
+			string part = path + ".part";
+			using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+			{
+				long total = resp.ContentLength;
+				using (Stream input = resp.GetResponseStream())
+				{
+					using (FileStream output = File.Create(part))
+					{
+						byte[] buffer = new byte[262144];
+						long done = 0L;
+						int lastPercent = -2;
+						int n;
+						while ((n = input.Read(buffer, 0, buffer.Length)) > 0)
+						{
+							output.Write(buffer, 0, n);
+							done += n;
+							int pct = (total > 0) ? (int)(done * 100 / total) : -1;
+							if (pct != lastPercent)
+							{
+								lastPercent = pct;
+								Report(label + "  " + (done / 1048576) + " MB" + ((total > 0) ? (" / " + (total / 1048576) + " MB") : ""), pct);
+							}
+						}
+					}
+				}
+			}
+			Util.TryDelete(path);
+			File.Move(part, path);
+		}
+
 		private static readonly List<DateTime> failures = new List<DateTime>();
 
 		private static DateTime lastForced = DateTime.MinValue;
@@ -102,12 +163,22 @@ namespace AZDownloader
 			{
 				return null;
 			}
-			lock (gate)
+			if (!Monitor.TryEnter(gate))
+			{
+				if (!force)
+				{
+					return null;
+				}
+				Monitor.Enter(gate);
+			}
+			try
 			{
 				if (!force && !Due("app", TimeSpan.FromDays(7)))
 				{
 					return null;
 				}
+				Working = true;
+				Report("Checking for a new version…", -1);
 				Stamp("app", "checked " + repo);
 				Dictionary<string, object> data;
 				using (WebClient webClient = Client())
@@ -121,8 +192,10 @@ namespace AZDownloader
 				if (latest == null || current == null || latest <= current)
 				{
 					Stamp("app", "up to date (" + Program.Version + ", latest " + tag + ")");
+					Report("You have the latest version (" + Program.Version + ").", 100);
 					return null;
 				}
+				Report("Version " + latest.ToString(3) + " found, downloading…", 0);
 				List<Dictionary<string, object>> assets = new List<Dictionary<string, object>>();
 				if (data.TryGetValue("assets", out var value) && value is System.Collections.IEnumerable)
 				{
@@ -146,8 +219,12 @@ namespace AZDownloader
 					{
 						throw new IOException("SHA256SUMS doesn't list " + setupName + ".");
 					}
-					webClient2.DownloadFile(Json.GetString(setup, "browser_download_url"), path);
 				}
+				if (!File.Exists(path) || !Sha256Of(path).Equals(expected, StringComparison.OrdinalIgnoreCase))
+				{
+					DownloadWithProgress(Json.GetString(setup, "browser_download_url"), path, "Downloading version " + latest.ToString(3) + "…");
+				}
+				Report("Checking the download is genuine (SHA-256)…", -1);
 				string actual;
 				using (SHA256 sha = SHA256.Create())
 				{
@@ -162,12 +239,23 @@ namespace AZDownloader
 					throw new IOException("The downloaded update doesn't match its checksum; it was not installed.");
 				}
 				Stamp("app", "downloaded " + tag);
+				Report("Version " + latest.ToString(3) + " is ready to install.", 100);
 				return new Release
 				{
 					Version = latest.ToString(3),
 					SetupPath = path,
 					Notes = Json.GetString(data, "body")
 				};
+			}
+			catch (Exception ex)
+			{
+				Report("Update failed: " + ex.Message, 0);
+				throw;
+			}
+			finally
+			{
+				Working = false;
+				Monitor.Exit(gate);
 			}
 		}
 
