@@ -13,7 +13,7 @@ namespace AZDownloader
 	{
 		public const string AppName = "A-Z Downloader";
 
-		public const string Version = "1.3.1";
+		public const string Version = "1.3.2";
 
 		private const string RunKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 

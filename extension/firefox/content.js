@@ -171,6 +171,11 @@
       if (window.top === window) sendResponse(headerTitles());
       return;
     }
+    if (msg && msg.type === "driveLookup") {
+      if (window.top !== window) return;
+      driveLookup(msg.docid || "").then(sendResponse, () => sendResponse(null));
+      return true;
+    }
     if (msg && msg.type === "mediaDetected") {
       mediaDetectedOnPage = true;
       place();
@@ -645,7 +650,10 @@
     const head = el("div", "head");
     const title = d.title || document.title.replace(/\s*-\s*Google Drive\s*$/i, "");
     head.appendChild(el("div", "title", title));
-    head.appendChild(el("div", "sub", ["Google Drive · from the player", formatTime(d.duration)].filter(Boolean).join(" · ")));
+    const how = { address: "matched by file id", title: "matched by the name on screen", playing: "the stream now playing", only: "only video loaded" }[d.how] || "";
+    let ver = "";
+    try { ver = "ext " + api.runtime.getManifest().version; } catch (e) {}
+    head.appendChild(el("div", "sub", ["Google Drive", formatTime(d.duration), how, ver].filter(Boolean).join(" · ")));
     menu.appendChild(head);
     const groups = [["pair", "Video (HD)"], ["single", "Video (single file)"], ["audio", "Audio only"]];
     for (const [kind, name] of groups) {
@@ -679,6 +687,44 @@
     }
   }
 
+  const normName = (t) => String(t || "").toLowerCase().replace(/\.(mp4|mkv|webm|mov|avi|m4v|3gp|flv|wmv)\b/g, "")
+    .replace(/[\s\u00a0]+/g, " ").trim();
+  const escRe = (t) => t.replace(/[-[\]{}()*+?.,\\^$|#]/g, "\\$&");
+
+  // Drive's file list keeps each file's id on its row (data-id). The open file's name is in the header, so
+  // the row with that exact name gives the open file's id: the strongest proof of which video is on screen.
+  function docIdFromTitles(titles) {
+    const skip = /^(file|view|tools|help|share|chapters|transcript|get answers from drive|google drive|home|my drive)$/;
+    const names = [...new Set(titles.map(normName))].filter((t) => t.length >= 4 && !skip.test(t));
+    if (!names.length) return "";
+    const found = new Set();
+    for (const el of document.querySelectorAll("[data-id]")) {
+      const id = el.getAttribute("data-id") || "";
+      if (!/^[\w-]{25,}$/.test(id)) continue;
+      const label = normName((el.getAttribute("aria-label") || "") + " " + (el.getAttribute("data-tooltip") || "") + " " + (el.textContent || "").slice(0, 400));
+      for (const n of names) {
+        if (new RegExp("(^|\\s)" + escRe(n) + "($|[\\s.])").test(label)) found.add(id + "|" + n);
+      }
+    }
+    // Prefer the longest (most specific) name that points at exactly one file.
+    const byName = new Map();
+    for (const f of found) { const [id, n] = f.split("|"); if (!byName.has(n)) byName.set(n, new Set()); byName.get(n).add(id); }
+    const best = [...byName.entries()].filter(([, ids]) => ids.size === 1).sort((a, b) => b[0].length - a[0].length)[0];
+    return best ? [...best[1]][0] : "";
+  }
+
+  // Runs in the top Drive page (it sees the header, the file list and Drive's own sign-in).
+  async function driveLookup(docidHint) {
+    const titles = headerTitles();
+    const docid = docidHint || driveDocId() || docIdFromTitles(titles);
+    log("Drive lookup: id", docid || "(unknown)", "titles", titles.slice(0, 6));
+    let a = await send({ type: "driveFormats", docid, hints: titles }).catch(() => null);
+    if (!(a && a.current) && (docid || !(a && a.others && a.others.length))) {
+      if (await askDriveAgain(docid)) a = await send({ type: "driveFormats", docid, hints: titles }).catch(() => null);
+    }
+    return a;
+  }
+
   async function tryDrive() {
     let onDrive = isGoogleVideoHost();
     if (!onDrive) {
@@ -686,13 +732,10 @@
       onDrive = /^https:\/\/(drive|docs)\.google\.com\//i.test(tabUrl || "");
     }
     if (!onDrive) return false;
-    const docid = driveDocId();
     message("Reading the Google Drive video…", "", true);
-    const hints = headerTitles();
-    let a = await send({ type: "driveFormats", docid, hints }).catch(() => null);
-    if (!(a && a.current) && (docid || !(a && a.others && a.others.length))) {
-      if (await askDriveAgain(docid)) a = await send({ type: "driveFormats", docid, hints }).catch(() => null);
-    }
+    const a = window.top === window
+      ? await driveLookup(driveDocId())
+      : await send({ type: "driveViaTop", docid: driveDocId() }).catch(() => null);
     if (menu.hidden) return true;
     log("Drive pick:", a && a.current ? a.current.title + " (by " + a.current.how + ")" : "none", a && a.others ? a.others.length + " other(s)" : "");
     if (a && a.current && a.current.options.length) { renderDrive(a.current, a.others); return true; }

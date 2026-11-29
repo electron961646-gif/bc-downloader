@@ -97,6 +97,7 @@ try {
     api.alarms.onAlarm.addListener((a) => { if (a.name === "azdl-check") pingApp(); });
   }
   if (api.runtime.onStartup) api.runtime.onStartup.addListener(() => pingApp());
+  setTimeout(() => pingApp().catch(() => {}), 3000);
 } catch (e) {}
 
 async function callApp(path, body) {
@@ -409,6 +410,7 @@ api.runtime.onMessage.addListener((message, sender, reply) => {
     else if (message.type === "file") reply(await sendToApp(message.url, { referrer: message.referrer }));
     else if (message.type === "detectedHere") reply(sender.tab ? await detectedFor(sender.tab.id) : []);
     else if (message.type === "drivePlayback") {
+      pingApp().catch(() => {});
       const entry = parsePlayback(message.text, message.url);
       if (entry && !entry.id) entry.id = driveIdFrom(message.page) || driveIdFrom(sender.tab && sender.tab.url);
       if (entry && sender.tab) await rememberDrive(sender.tab.id, entry);
@@ -424,6 +426,12 @@ api.runtime.onMessage.addListener((message, sender, reply) => {
         } catch (e) {}
       }
       reply(sender.tab ? await driveFormats(sender.tab.id, message.docid || driveIdFrom(sender.tab.url), hints) : null);
+    }
+    else if (message.type === "driveViaTop") {
+      // The button sits in the player frame: let the top Drive page (header, file list, sign-in) decide.
+      let answer = null;
+      try { answer = await api.tabs.sendMessage(sender.tab.id, { type: "driveLookup", docid: message.docid || "" }, { frameId: 0 }); } catch (e) {}
+      reply(answer);
     }
     else if (message.type === "driveFormatsFor") reply(sender.tab ? await driveFormatsFor(sender.tab.id, message.id) : null);
     else if (message.type === "driveRequest") reply(sender.tab ? await driveRequestInfo(sender.tab.id, message.docid) : null);
