@@ -2,6 +2,6 @@ namespace AZDownloader.Setup
 {
 	internal static class SetupVersion
 	{
-		public const string Value = "1.3.2";
+		public const string Value = "1.3.3";
 	}
 }

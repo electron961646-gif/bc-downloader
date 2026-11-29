@@ -425,7 +425,7 @@ api.runtime.onMessage.addListener((message, sender, reply) => {
           if (Array.isArray(top)) hints = top.concat(hints);
         } catch (e) {}
       }
-      reply(sender.tab ? await driveFormats(sender.tab.id, message.docid || driveIdFrom(sender.tab.url), hints) : null);
+      reply(sender.tab ? await driveFormats(sender.tab.id, message.docid || driveIdFrom(sender.tab.url), hints, !!message.requireTitle) : null);
     }
     else if (message.type === "driveViaTop") {
       // The button sits in the player frame: let the top Drive page (header, file list, sign-in) decide.
@@ -596,7 +596,7 @@ function streamParam(url, name) {
 // Drive preloads the videos next to the open one, so "the last stream list seen" is often the wrong video.
 // Pick the open one by: its id in the address > the title shown in the page header > the stream being
 // played right now. If none of these settle it, the menu asks which video.
-async function driveFormats(tabId, docid, hints) {
+async function driveFormats(tabId, docid, hints, requireTitle) {
   const store = await driveStore(tabId);
   const fresh = (e) => e && Date.now() - e.t < 4 * 3600 * 1000 && (e.progressive.length || e.videos.length);
   const entries = Object.values(store).filter(fresh).sort((a, b) => b.t - a.t);
@@ -620,6 +620,13 @@ async function driveFormats(tabId, docid, hints) {
     }
   }
   if (!entry && entries.length === 1) { entry = entries[0]; how = "only"; }
+  // On a Drive page the open file's name is always on screen. A guess (stream playing / only one loaded)
+  // whose name isn't shown is a preloaded neighbour: never offer it as "this video".
+  if (entry && requireTitle && (how === "playing" || how === "only")) {
+    const t = normTitle(entry.title);
+    const shown = (hints || []).map(normTitle);
+    if (!t || !shown.some((h) => h === t || (t.length >= 4 && h.includes(t)))) { entry = null; how = ""; }
+  }
   const others = entries.filter((e) => e !== entry).map((e) => ({ id: e.id, title: e.title }));
   return { current: entry ? Object.assign(driveOptions(entry), { how }) : null, others };
 }

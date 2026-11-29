@@ -632,7 +632,9 @@
     menu.replaceChildren();
     const head = el("div", "head");
     head.appendChild(el("div", "title", "Which video?"));
-    head.appendChild(el("div", "sub", "Drive loaded several videos on this page. Pick the one to download."));
+    head.appendChild(el("div", "sub", answer.docid || answer.shownTitle
+      ? "The open video's streams weren't caught yet (press play for a few seconds, or refresh with F5). Videos Drive did load:"
+      : "Drive loaded several videos on this page. Pick the one to download."));
     menu.appendChild(head);
     for (const o of answer.others) {
       const b = el("button", "item");
@@ -718,10 +720,14 @@
     const titles = headerTitles();
     const docid = docidHint || driveDocId() || docIdFromTitles(titles);
     log("Drive lookup: id", docid || "(unknown)", "titles", titles.slice(0, 6));
-    let a = await send({ type: "driveFormats", docid, hints: titles }).catch(() => null);
+    const requireTitle = /(^|\.)(drive|docs)\.google\.com$/i.test(location.hostname);
+    let a = await send({ type: "driveFormats", docid, hints: titles, requireTitle }).catch(() => null);
     if (!(a && a.current) && (docid || !(a && a.others && a.others.length))) {
-      if (await askDriveAgain(docid)) a = await send({ type: "driveFormats", docid, hints: titles }).catch(() => null);
+      if (await askDriveAgain(docid)) a = await send({ type: "driveFormats", docid, hints: titles, requireTitle }).catch(() => null);
     }
+    a = a || { current: null, others: [] };
+    a.docid = docid;
+    a.shownTitle = titles.find((t) => normName(t).length >= 4 && !/^(google drive|file|view|tools|help|share|chapters|transcript|get answers from drive)$/.test(normName(t))) || "";
     return a;
   }
 
@@ -739,7 +745,20 @@
     if (menu.hidden) return true;
     log("Drive pick:", a && a.current ? a.current.title + " (by " + a.current.how + ")" : "none", a && a.others ? a.others.length + " other(s)" : "");
     if (a && a.current && a.current.options.length) { renderDrive(a.current, a.others); return true; }
-    if (a && a.others && a.others.length > 1) { renderDriveChooser(a); return true; }
+    // The open file is known (by id) but the player's streams weren't caught: let the app fetch that exact
+    // file through Drive with your sign-in, instead of offering a different video.
+    if (a && a.docid) {
+      message("Asking A-Z Downloader for this Drive file…", "", true);
+      const fileUrl = "https://drive.google.com/file/d/" + a.docid + "/view";
+      const viaApp = await fetchFormats(fileUrl).catch(() => null);
+      if (menu.hidden) return true;
+      if (viaApp && viaApp.options && viaApp.options.length) {
+        render(fileUrl, Object.assign({}, viaApp, { streamUrl: fileUrl, site: "Google Drive · by file id" }));
+        return true;
+      }
+      if (viaApp && viaApp.notRunning) { message("A-Z Downloader isn't running. Start it, then try again.", "bad"); return true; }
+    }
+    if (a && a.others && a.others.length) { renderDriveChooser(a); return true; }
     message("Asking A-Z Downloader about this Drive file…", "", true);
     return false;
   }
