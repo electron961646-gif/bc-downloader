@@ -54,6 +54,10 @@ extern BOOL dariForPeriod;          // . -> । in phonetic layouts
 extern DWORD maxCandidates;         // rows in the suggestion window (5..9)    // keep the chosen keyboard when switching/opening apps
 extern DWORD candidateFontSize;     // candidate text size in points (12..28)
 extern BOOL candidateUserMoved;     // user moved the highlight (arrows/mouse) in this word
+extern BOOL nextWordPrediction;     // show likely next words after Space
+extern std::wstring predContext;    // last Bangla word written (for next-word prediction)
+extern BOOL predContextValid;       // predContext is right before the caret (only a space between)
+extern BOOL predAwaitSpace;         // a word was just clicked in: the next Space opens predictions
 
 
 

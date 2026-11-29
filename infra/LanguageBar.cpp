@@ -14,6 +14,8 @@
 #include <shellapi.h>
 #include "CompositionProcessorEngine.h"
 #include "../suggestion/SuggestionEngine.h"
+#include "../suggestion/PredictionEngine.h"
+#include "../display/CandidateWindow.h"
 #include "../storage/DictionaryLoader.h"
 
 #pragma comment(lib, "uxtheme.lib")
@@ -81,6 +83,7 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
         CheckDlgButton(hDlg, IDC_CHK_BN_DIGITS, Global::banglaDigits ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(hDlg, IDC_CHK_DARI, Global::dariForPeriod ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(hDlg, IDC_CHK_CAPS, Global::ignoreCapsLock ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(hDlg, IDC_CHK_NEXTWORD, Global::nextWordPrediction ? BST_CHECKED : BST_UNCHECKED);
         {
             HWND mc = GetDlgItem(hDlg, IDC_CMB_MAXCAND);
             const DWORD rows[] = { 5, 7, 9 };
@@ -139,10 +142,11 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
         }
         else if (LOWORD(wParam) == IDC_BTN_CLEAR_LEARNED)
         {
-            if (MessageBoxW(hDlg, L"Forget every word choice Borno has learned?", L"BornoTSF",
+            if (MessageBoxW(hDlg, L"Forget every word choice and word pair Borno has learned?", L"BornoTSF",
                             MB_YESNO | MB_ICONQUESTION) == IDYES)
             {
                 CSuggestionEngine::Instance().ClearLearned();
+                CPredictionEngine::Instance().ClearLearned();
             }
             return (INT_PTR)TRUE;
         }
@@ -213,6 +217,7 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
             Global::banglaDigits = IsDlgButtonChecked(hDlg, IDC_CHK_BN_DIGITS) == BST_CHECKED;
             Global::dariForPeriod = IsDlgButtonChecked(hDlg, IDC_CHK_DARI) == BST_CHECKED;
             Global::ignoreCapsLock = IsDlgButtonChecked(hDlg, IDC_CHK_CAPS) == BST_CHECKED;
+            Global::nextWordPrediction = IsDlgButtonChecked(hDlg, IDC_CHK_NEXTWORD) == BST_CHECKED;
             {
                 const DWORD rows[] = { 5, 7, 9 };
                 LRESULT mc = SendDlgItemMessageW(hDlg, IDC_CMB_MAXCAND, CB_GETCURSEL, 0, 0);
@@ -950,6 +955,7 @@ static HMENU BuildBornoMenu()
     AppendMenuW(menu, MF_STRING | phon | (Global::showEnglishCandidate ? MF_CHECKED : 0), MENU_ITEM_ID_SHOW_EN, L"ইংরেজি শব্দও দেখাও (Show English word)");
     AppendMenuW(menu, MF_STRING | phon | (Global::englishSuggest ? MF_CHECKED : 0), MENU_ITEM_ID_EN_SUGGEST, L"ইংরেজি বানান সাজেশন (English spelling)");
     AppendMenuW(menu, MF_STRING | (Global::englishModeSuggest ? MF_CHECKED : 0), MENU_ITEM_ID_EN_MODE, L"English মোডেও সাজেশন (beta)");
+    AppendMenuW(menu, MF_STRING | (Global::nextWordPrediction ? MF_CHECKED : 0), MENU_ITEM_ID_NEXTWORD, L"পরের শব্দ সাজেশন (Next word prediction)");
     AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
 
     AppendMenuW(menu, MF_STRING, MENU_ITEM_ID_LEARN_AVRO, L"অভ্র শিখুন — পাঠ ও অনুশীলন (Learn Avro)");
@@ -1047,6 +1053,12 @@ STDAPI CLangBarItemButton::OnMenuSelect(UINT wID)
             break;
         case MENU_ITEM_ID_FUZZY:
             Global::fuzzyCorrect = !Global::fuzzyCorrect;
+            Settings::SaveToRegistry();
+            break;
+        case MENU_ITEM_ID_NEXTWORD:
+            Global::nextWordPrediction = !Global::nextWordPrediction;
+            if (!Global::nextWordPrediction && CCandidateWindow::GetInstance().IsPredicting())
+                CCandidateWindow::GetInstance().ClearCandidates();
             Settings::SaveToRegistry();
             break;
         case MENU_ITEM_ID_EN_SUGGEST:

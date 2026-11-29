@@ -12,7 +12,8 @@ STDAPI BornoTSF::OnSetThreadFocus()
 
 STDAPI BornoTSF::OnKillThreadFocus()
 {
-    CCandidateWindow::GetInstance().Hide();
+    if (CCandidateWindow::GetInstance().IsPredicting()) CCandidateWindow::GetInstance().ClearCandidates();
+    else CCandidateWindow::GetInstance().Hide();
     return S_OK;
 }
 

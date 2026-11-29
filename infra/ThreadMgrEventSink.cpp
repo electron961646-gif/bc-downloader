@@ -3,6 +3,8 @@
 #include "Private.h"
 #include "Globals.h"
 #include "BornoTSF.h"
+#include "Globals.h"
+#include "../display/CandidateWindow.h"
 #include "Compartment.h"
 
 STDAPI BornoTSF::OnInitDocumentMgr(_In_ ITfDocumentMgr *pDocMgr)
@@ -23,6 +25,11 @@ STDAPI BornoTSF::OnSetFocus(_In_ ITfDocumentMgr *pDocMgrFocus, _In_ ITfDocumentM
 
     _InitTextEditSink(pDocMgrFocus);
     _UpdateLanguageBarOnSetFocus(pDocMgrFocus);
+
+    // another text box: the previous word is not before this caret
+    Global::predContextValid = FALSE;
+    Global::predAwaitSpace = FALSE;
+    if (CCandidateWindow::GetInstance().IsPredicting()) CCandidateWindow::GetInstance().ClearCandidates();
 
     if (pDocMgrFocus && _pThreadMgr) {
       // keep the shared Bangla/English mode instead of forcing Bangla on every focus change

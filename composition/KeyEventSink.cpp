@@ -240,6 +240,54 @@ BOOL BornoTSF::_IsToggleHotkey(WPARAM wParam)
     }
 }
 
+namespace {
+
+bool IsModifierKey(WPARAM vk)
+{
+    switch (vk)
+    {
+    case VK_SHIFT: case VK_LSHIFT: case VK_RSHIFT:
+    case VK_CONTROL: case VK_LCONTROL: case VK_RCONTROL:
+    case VK_MENU: case VK_LMENU: case VK_RMENU:
+    case VK_CAPITAL: case VK_LWIN: case VK_RWIN:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool NoModifiersDown()
+{
+    return !(GetKeyState(VK_CONTROL) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000) && !(GetKeyState(VK_SHIFT) & 0x8000);
+}
+
+} // namespace
+
+// Space that should commit the word and open next-word predictions although no
+// candidate list is showing (single possible word, fixed layouts, clicked-in word).
+BOOL BornoTSF::_IsPredictionSpace(WPARAM wParam)
+{
+    if (wParam != VK_SPACE || !Global::nextWordPrediction || !Global::isImeEnabled) return FALSE;
+    if (!NoModifiersDown() || _IsKeyboardDisabled()) return FALSE;
+    return (_IsComposing() || Global::predAwaitSpace) ? TRUE : FALSE;
+}
+
+// Keys while next-word predictions are showing. Returns TRUE when the key belongs
+// to the prediction window; otherwise the window is closed and the key goes on.
+BOOL BornoTSF::_TestPredictionKey(WPARAM wParam)
+{
+    CCandidateWindow& wnd = CCandidateWindow::GetInstance();
+    const bool hasSel = wnd.GetSelectedIndex() >= 0;
+    const bool ctrlAlt = (GetKeyState(VK_CONTROL) & 0x8000) || (GetKeyState(VK_MENU) & 0x8000);
+    if (!ctrlAlt)
+    {
+        if (wParam == VK_DOWN || wParam == VK_TAB || wParam == VK_ESCAPE) return TRUE;
+        if (hasSel && (wParam == VK_UP || wParam == VK_SPACE || wParam == VK_RETURN)) return TRUE;
+    }
+    wnd.ClearCandidates();
+    return FALSE;
+}
+
 STDAPI BornoTSF::OnTestKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lParam, BOOL *pIsEaten)
 {
     Global::UpdateModifiers(wParam, lParam);
@@ -249,6 +297,28 @@ STDAPI BornoTSF::OnTestKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lPara
         *pIsEaten = TRUE;
         return S_OK;
     }
+
+    if (IsModifierKey(wParam) && CCandidateWindow::GetInstance().IsPredicting())
+    {
+        *pIsEaten = FALSE;
+        return S_OK;
+    }
+
+    if (CCandidateWindow::GetInstance().IsPredicting())
+    {
+        if (_TestPredictionKey(wParam))
+        {
+            *pIsEaten = TRUE;
+            return S_OK;
+        }
+    }
+    else if (!CCandidateWindow::GetInstance().IsVisible() && _IsPredictionSpace(wParam))
+    {
+        *pIsEaten = TRUE;
+        return S_OK;
+    }
+
+    if (!IsModifierKey(wParam)) Global::predAwaitSpace = FALSE;
 
     if (CCandidateWindow::GetInstance().IsVisible())
     {
@@ -263,7 +333,15 @@ STDAPI BornoTSF::OnTestKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lPara
     _KEYSTROKE_STATE KeystrokeState;
     WCHAR wch = '\0';
     UINT code = 0;
+    const BOOL wasComposing = _IsComposing();
     *pIsEaten = _IsKeyEaten(pContext, (UINT)wParam, &code, &wch, &KeystrokeState);
+
+    // a key typed straight into the app (Backspace, Enter, punctuation, arrows...)
+    // means the last word is no longer right before the caret
+    if (!*pIsEaten && !wasComposing && !IsModifierKey(wParam))
+    {
+        Global::predContextValid = FALSE;
+    }
 
     if (KeystrokeState.Category == CATEGORY_INVOKE_COMPOSITION_EDIT_SESSION)
     {
@@ -281,6 +359,69 @@ STDAPI BornoTSF::OnKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lParam, B
     if (_IsToggleHotkey(wParam))
     {
         ToggleInputMode();
+        *pIsEaten = TRUE;
+        return S_OK;
+    }
+
+    CCandidateWindow& wnd = CCandidateWindow::GetInstance();
+    if (wnd.IsPredicting())
+    {
+        if (IsModifierKey(wParam))
+        {
+            *pIsEaten = FALSE;
+            return S_OK;
+        }
+        const bool hasSel = wnd.GetSelectedIndex() >= 0;
+        const bool shift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
+        const bool ctrlAlt = (GetKeyState(VK_CONTROL) & 0x8000) || (GetKeyState(VK_MENU) & 0x8000);
+        if (!ctrlAlt && wParam == VK_ESCAPE)
+        {
+            wnd.ClearCandidates();   // the word is still before the caret: keep learning
+            *pIsEaten = TRUE;
+            return S_OK;
+        }
+        if (!ctrlAlt && (wParam == VK_DOWN || (wParam == VK_TAB && !shift)))
+        {
+            wnd.SelectNext();
+            *pIsEaten = TRUE;
+            return S_OK;
+        }
+        if (!ctrlAlt && hasSel && (wParam == VK_UP || (wParam == VK_TAB && shift)))
+        {
+            wnd.SelectPrev();
+            *pIsEaten = TRUE;
+            return S_OK;
+        }
+        if (!ctrlAlt && wParam == VK_TAB)   // Shift+Tab with nothing picked yet
+        {
+            wnd.SelectPrev();
+            *pIsEaten = TRUE;
+            return S_OK;
+        }
+        if (!ctrlAlt && hasSel && (wParam == VK_SPACE || wParam == VK_RETURN))
+        {
+            InsertPrediction(wnd.GetSelectedIndex(), wParam == VK_SPACE ? L' ' : 0, pContext);
+            *pIsEaten = TRUE;
+            return S_OK;
+        }
+        wnd.ClearCandidates();   // anything else: close and handle the key normally
+    }
+    else if (!wnd.IsVisible() && _IsPredictionSpace(wParam))
+    {
+        _KEYSTROKE_STATE ks;
+        ks.Category = CATEGORY_COMPOSING;
+        if (_IsComposing())
+        {
+            // commit the word as it is, then Space + predictions
+            Global::CandidateCommitKey = VK_SPACE;
+            ks.Function = FUNCTION_CANDIDATE_SELECT;
+            _InvokeKeyHandler(pContext, (UINT)'0', '\0', (DWORD)lParam, ks);   // '0' = no row: take the text as typed
+        }
+        else
+        {
+            ks.Function = FUNCTION_PREDICTION_INSERT;
+            _InvokeKeyHandler(pContext, 0, L' ', (DWORD)lParam, ks);
+        }
         *pIsEaten = TRUE;
         return S_OK;
     }

@@ -128,6 +128,13 @@ public:
     void OnCandidateClicked(int index);
     void PreviewSelectedCandidate();
     HRESULT _HandleCandidatePreview(TfEditCookie ec, _In_ ITfContext *pContext);
+    HRESULT _HandlePredictionInsert(TfEditCookie ec, _In_ ITfContext *pContext, UINT code, WCHAR wch);
+    void _ShowPredictions(TfEditCookie ec, _In_ ITfContext *pContext);
+    void _CommitPredictionContext(const std::wstring& word, BOOL followedBySpace);
+    BOOL _InsertAtCaret(TfEditCookie ec, _In_ ITfContext *pContext, const std::wstring& text);
+    void InsertPrediction(int index, WCHAR trailing, ITfContext* pContext = nullptr);
+    BOOL _IsPredictionSpace(WPARAM wParam);
+    BOOL _TestPredictionKey(WPARAM wParam);
     BOOL _IsToggleHotkey(WPARAM wParam);
 
 private:
@@ -207,6 +214,7 @@ private:
 
     ITfDocumentMgr* _pDocMgrLastFocused;
     ITfContext* _pContext;
+    ITfContext* _pPredContext;   // document the prediction window belongs to (AddRef'd)
 
     LONG _refCount;
 };

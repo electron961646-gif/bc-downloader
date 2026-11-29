@@ -199,6 +199,9 @@
     <ClCompile Include="suggestion\SuggestionEngine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="suggestion\PredictionEngine.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="core\SettingsStore.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

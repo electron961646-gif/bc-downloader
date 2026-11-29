@@ -41,7 +41,10 @@ enum KEYSTROKE_FUNCTION
     FUNCTION_CANDIDATE_SELECT,
 
     // Show the highlighted candidate inline (arrow keys / mouse)
-    FUNCTION_CANDIDATE_PREVIEW
+    FUNCTION_CANDIDATE_PREVIEW,
+
+    // Type a next-word prediction (code = '1' + row, wch = L' ' to add a space)
+    FUNCTION_PREDICTION_INSERT
 };
 
 //---------------------------------------------------------------------

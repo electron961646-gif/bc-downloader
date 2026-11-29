@@ -50,6 +50,7 @@
 #define MENU_ITEM_ID_EN_SUGGEST         40038
 #define MENU_ITEM_ID_EN_MODE            40039
 #define MENU_ITEM_ID_FUZZY              40040
+#define MENU_ITEM_ID_NEXTWORD           40041
 
 #define IDD_SETTINGS                    110
 #define IDD_ABOUT                       111
@@ -84,6 +85,7 @@
 #define IDC_CHK_BN_DIGITS               1029
 #define IDC_CHK_DARI                    1030
 #define IDC_CHK_CAPS                    1031
+#define IDC_CHK_NEXTWORD                1032
 #define IDC_STATIC                      -1
 
 

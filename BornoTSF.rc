@@ -144,6 +144,7 @@ BEGIN
     CONTROL         "Suggestions in English mode (beta)",IDC_CHK_EN_MODE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,154,148,134,11
     LTEXT           "Rows in the list:",IDC_STATIC,154,166,60,9
     COMBOBOX        IDC_CMB_MAXCAND,218,164,66,80,CBS_DROPDOWNLIST | WS_TABSTOP
+    CONTROL         "Next word prediction",IDC_CHK_NEXTWORD,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,154,182,134,11
     PUSHBUTTON      "Clear learned words",IDC_BTN_CLEAR_LEARNED,16,200,84,15
     PUSHBUTTON      "Edit auto-correct list",IDC_BTN_EDIT_AC,106,200,88,15
     PUSHBUTTON      "Open my word files",IDC_BTN_DATA_FOLDER,200,200,84,15

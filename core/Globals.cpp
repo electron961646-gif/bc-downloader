@@ -35,6 +35,10 @@ BOOL banglaDigits = TRUE;
 BOOL dariForPeriod = TRUE;
 DWORD maxCandidates = 9;
 BOOL candidateUserMoved = FALSE;
+BOOL nextWordPrediction = TRUE;
+std::wstring predContext;
+BOOL predContextValid = FALSE;
+BOOL predAwaitSpace = FALSE;
 
 
 

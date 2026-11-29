@@ -24,6 +24,7 @@
   <ItemGroup>
     <ClInclude Include="core\BornoTSF.h" />
     <ClInclude Include="suggestion\SuggestionEngine.h" />
+    <ClInclude Include="suggestion\PredictionEngine.h" />
     <ClInclude Include="core\BornoTSFBaseStructure.h" />
     <ClInclude Include="core\BornoTSFStructureArray.h" />
     <ClInclude Include="infra\Compartment.h" />
@@ -84,6 +85,7 @@
     <ClCompile Include="infra\ThreadFocusSink.cpp" />
     <ClCompile Include="infra\ThreadMgrEventSink.cpp" />
     <ClCompile Include="suggestion\SuggestionEngine.cpp" />
+    <ClCompile Include="suggestion\PredictionEngine.cpp" />
     <ClCompile Include="core\SettingsStore.cpp" />
     <ClCompile Include="layoutParsers\Transliterators\Khipro.cpp" />
     <ClCompile Include="layoutParsers\Layouts\National.cpp" />

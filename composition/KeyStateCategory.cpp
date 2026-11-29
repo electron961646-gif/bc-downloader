@@ -95,6 +95,9 @@ HRESULT CKeyStateCategory::KeyStateHandler(KEYSTROKE_FUNCTION function, KeyHandl
 
     case FUNCTION_CANDIDATE_PREVIEW:
         return HandleKeyCandidatePreview(dto);
+
+    case FUNCTION_PREDICTION_INSERT:
+        return HandleKeyPredictionInsert(dto);
     }
     return E_INVALIDARG;
 }
@@ -170,6 +173,12 @@ HRESULT CKeyStateCategory::HandleKeyCandidatePreview(KeyHandlerEditSessionDTO dt
     return E_NOTIMPL;
 }
 
+HRESULT CKeyStateCategory::HandleKeyPredictionInsert(KeyHandlerEditSessionDTO dto)
+{
+    dto;
+    return E_NOTIMPL;
+}
+
 CKeyStateComposing::CKeyStateComposing(_In_ BornoTSF *pTextService) : CKeyStateCategory(pTextService)
 {
 }
@@ -228,4 +237,9 @@ HRESULT CKeyStateComposing::HandleKeyPunctuation(KeyHandlerEditSessionDTO dto)
 HRESULT CKeyStateComposing::HandleKeyCandidatePreview(KeyHandlerEditSessionDTO dto)
 {
     return _pTextService->_HandleCandidatePreview(dto.ec, dto.pContext);
+}
+
+HRESULT CKeyStateComposing::HandleKeyPredictionInsert(KeyHandlerEditSessionDTO dto)
+{
+    return _pTextService->_HandlePredictionInsert(dto.ec, dto.pContext, dto.code, dto.wch);
 }

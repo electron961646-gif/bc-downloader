@@ -59,6 +59,7 @@ BornoTSF::BornoTSF()
 
     _pDocMgrLastFocused = nullptr;
     _pContext = nullptr;
+    _pPredContext = nullptr;
     _refCount = 1;
 }
 
@@ -219,6 +220,11 @@ void BornoTSF::SyncInputModeFromRegistry()
 // Mouse click on a row of the candidate window.
 void BornoTSF::OnCandidateClicked(int index)
 {
+    if (CCandidateWindow::GetInstance().IsPredicting())
+    {
+        InsertPrediction(index, L' ');
+        return;
+    }
     if (!_IsComposing() || !_pContext) return;
     if (index < 0 || index >= (int)CCandidateWindow::GetInstance().GetCandidateCount() || index > 8) return;
     Global::CandidateCommitKey = 0;   // a click commits without sending space/enter
@@ -226,6 +232,18 @@ void BornoTSF::OnCandidateClicked(int index)
     ks.Category = CATEGORY_COMPOSING;
     ks.Function = FUNCTION_CANDIDATE_SELECT;
     _InvokeKeyHandler(_pContext, (UINT)('1' + index), 0, 0, ks);
+}
+
+// Type next-word prediction `index` (Space/Enter/click on the prediction window).
+void BornoTSF::InsertPrediction(int index, WCHAR trailing, ITfContext* pContextIn)
+{
+    ITfContext* pContext = pContextIn ? pContextIn : (_pPredContext ? _pPredContext : _pContext);
+    if (!pContext) return;
+    if (index < 0 || index >= (int)CCandidateWindow::GetInstance().GetCandidateCount() || index > 8) return;
+    _KEYSTROKE_STATE ks;
+    ks.Category = CATEGORY_COMPOSING;
+    ks.Function = FUNCTION_PREDICTION_INSERT;
+    _InvokeKeyHandler(pContext, (UINT)('1' + index), trailing, 0, ks);
 }
 
 // Arrow keys / mouse hover changed the highlighted row: show it inline.
@@ -309,6 +327,9 @@ STDAPI BornoTSF::Deactivate()
     if (t_activeTSF == this) t_activeTSF = nullptr;
     CCandidateWindow::GetInstance().SetClickHandler(nullptr);
     CCandidateWindow::GetInstance().Destroy();
+    if (_pPredContext) { _pPredContext->Release(); _pPredContext = nullptr; }
+    Global::predContextValid = FALSE;
+    Global::predAwaitSpace = FALSE;
 
     if (_pCompositionProcessorEngine)
     {

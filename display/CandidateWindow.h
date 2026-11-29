@@ -34,6 +34,11 @@ public:
 
     void SetCandidates(const std::vector<std::wstring>& candidates, int selectedIndex = 0, unsigned englishMask = 0);
     void ClearCandidates();
+
+    // Next-word predictions: nothing is highlighted until Tab/Down, so Space and
+    // Enter keep working normally. Hidden again when the user clicks elsewhere.
+    void SetPredictions(const std::vector<std::wstring>& words);
+    bool IsPredicting() const { return _predicting && _visible; }
     void SetSelectedIndex(int index);
     int GetSelectedIndex() const { return _selectedIndex; }
     int GetDefaultIndex() const { return _defaultIndex; }
@@ -88,6 +93,8 @@ private:
     int _padding;
 
     std::function<void(int)> _onClick;
+    bool _predicting;
+    HWND _fgAtShow;
 
     static const WCHAR* WINDOW_CLASS_NAME;
 };

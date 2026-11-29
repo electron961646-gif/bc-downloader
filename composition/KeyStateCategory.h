@@ -63,6 +63,7 @@ protected:
     virtual HRESULT HandleKeyDoubleSingleByte(KeyHandlerEditSessionDTO dto);
     virtual HRESULT HandleKeyPunctuation(KeyHandlerEditSessionDTO dto);
     virtual HRESULT HandleKeyCandidatePreview(KeyHandlerEditSessionDTO dto);
+    virtual HRESULT HandleKeyPredictionInsert(KeyHandlerEditSessionDTO dto);
 
 protected:
     BornoTSF* _pTextService;
@@ -85,6 +86,7 @@ protected:
     HRESULT HandleKeyDoubleSingleByte(KeyHandlerEditSessionDTO dto);
     HRESULT HandleKeyPunctuation(KeyHandlerEditSessionDTO dto);
     HRESULT HandleKeyCandidatePreview(KeyHandlerEditSessionDTO dto);
+    HRESULT HandleKeyPredictionInsert(KeyHandlerEditSessionDTO dto);
 };
 
 class CKeyStateNull : public CKeyStateCategory

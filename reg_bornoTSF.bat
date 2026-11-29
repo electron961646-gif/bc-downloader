@@ -24,6 +24,7 @@ if exist "%~dp0assets\dictionary\words.txt" (
     if not exist "%ProgramData%\BornoTSF\dictionaries" mkdir "%ProgramData%\BornoTSF\dictionaries" >nul 2>&1
     copy /y "%~dp0assets\dictionary\words.txt" "%ProgramData%\BornoTSF\dictionaries\words.txt" >nul 2>&1
     copy /y "%~dp0assets\dictionary\english.txt" "%ProgramData%\BornoTSF\dictionaries\english.txt" >nul 2>&1
+    copy /y "%~dp0assets\dictionary\bigrams.txt" "%ProgramData%\BornoTSF\dictionaries\bigrams.txt" >nul 2>&1
 )
 
 :: Copy the offline tutorial and Avro course

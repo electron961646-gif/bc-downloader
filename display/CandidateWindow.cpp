@@ -11,6 +11,8 @@ const WCHAR* CCandidateWindow::WINDOW_CLASS_NAME = L"BornoTSFCandidateWindow";
 namespace {
 
 const WCHAR kHint[] = L"↑↓ select   Space/Enter type   Esc cancel";
+const WCHAR kPredictHint[] = L"Next word   Tab/↓ pick   Space type   Esc close";
+const UINT_PTR kPredictTimer = 0xB0;
 const WCHAR kBanglaDigits[] = L"১২৩৪৫৬৭৮৯";
 
 BOOL AppsUseLightTheme()
@@ -103,6 +105,8 @@ CCandidateWindow::CCandidateWindow()
     , _rowHeight(30)
     , _footerHeight(22)
     , _padding(6)
+    , _predicting(false)
+    , _fgAtShow(NULL)
 {
 }
 
@@ -214,6 +218,8 @@ void CCandidateWindow::Hide()
 
 void CCandidateWindow::SetCandidates(const std::vector<std::wstring>& candidates, int selectedIndex, unsigned englishMask)
 {
+    if (_predicting && _hwnd) KillTimer(_hwnd, kPredictTimer);
+    _predicting = false;
     _candidates = candidates;
     if ((int)_candidates.size() > kMaxRows) _candidates.resize(kMaxRows);
     _selectedIndex = (selectedIndex >= 0 && selectedIndex < (int)_candidates.size()) ? selectedIndex : 0;
@@ -230,8 +236,26 @@ void CCandidateWindow::SetCandidates(const std::vector<std::wstring>& candidates
     }
 }
 
+void CCandidateWindow::SetPredictions(const std::vector<std::wstring>& words)
+{
+    SetCandidates(words, 0, 0);
+    if (_candidates.empty()) return;
+    _predicting = true;
+    _selectedIndex = -1;
+    _defaultIndex = -1;
+    _fgAtShow = GetForegroundWindow();
+    if (_hwnd)
+    {
+        RecalculateSize();
+        InvalidateRect(_hwnd, NULL, FALSE);
+        SetTimer(_hwnd, kPredictTimer, 120, NULL);
+    }
+}
+
 void CCandidateWindow::ClearCandidates()
 {
+    if (_predicting && _hwnd) KillTimer(_hwnd, kPredictTimer);
+    _predicting = false;
     _candidates.clear();
     _selectedIndex = 0;
     _defaultIndex = 0;
@@ -264,7 +288,7 @@ void CCandidateWindow::SelectNext()
 {
     if (!_candidates.empty())
     {
-        _selectedIndex = (_selectedIndex + 1) % (int)_candidates.size();
+        _selectedIndex = _selectedIndex < 0 ? 0 : (_selectedIndex + 1) % (int)_candidates.size();
         if (_hwnd && _visible) InvalidateRect(_hwnd, NULL, FALSE);
     }
 }
@@ -273,7 +297,8 @@ void CCandidateWindow::SelectPrev()
 {
     if (!_candidates.empty())
     {
-        _selectedIndex = (_selectedIndex - 1 + (int)_candidates.size()) % (int)_candidates.size();
+        _selectedIndex = _selectedIndex < 0 ? (int)_candidates.size() - 1
+                                            : (_selectedIndex - 1 + (int)_candidates.size()) % (int)_candidates.size();
         if (_hwnd && _visible) InvalidateRect(_hwnd, NULL, FALSE);
     }
 }
@@ -400,7 +425,8 @@ void CCandidateWindow::RecalculateSize()
 
     SelectObject(hdc, _hFontSmall);
     SIZE szHint = { 0 };
-    GetTextExtentPoint32W(hdc, kHint, (int)wcslen(kHint), &szHint);
+    const WCHAR* hint = _predicting ? kPredictHint : kHint;
+    GetTextExtentPoint32W(hdc, hint, (int)wcslen(hint), &szHint);
 
     SelectObject(hdc, hOldFont);
     ReleaseDC(_hwnd, hdc);
@@ -515,7 +541,7 @@ void CCandidateWindow::OnPaint(HWND hwnd)
     RECT rcHint = { _padding + Scale(2), yPos, rcClient.right - _padding, rcClient.bottom - Scale(2) };
     SelectObject(hdc, _hFontSmall);
     SetTextColor(hdc, pal.hint);
-    DrawTextW(hdc, kHint, -1, &rcHint, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
+    DrawTextW(hdc, _predicting ? kPredictHint : kHint, -1, &rcHint, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
 
     BitBlt(hdcWin, 0, 0, rcClient.right, rcClient.bottom, hdc, 0, 0, SRCCOPY);
     SelectObject(hdc, oldBmp);
@@ -592,6 +618,32 @@ LRESULT CALLBACK CCandidateWindow::WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, 
                 Global::candidateUserMoved = TRUE;
                 InvalidateRect(hwnd, NULL, FALSE);
                 if (pThis->_onClick) pThis->_onClick(idx);
+            }
+        }
+        return 0;
+
+    case WM_TIMER:
+        // predictions have no composition to end them: close when the user clicks
+        // somewhere else or switches window
+        if (pThis && wParam == kPredictTimer)
+        {
+            if (!pThis->_predicting || !pThis->_visible)
+            {
+                KillTimer(hwnd, kPredictTimer);
+                return 0;
+            }
+            bool close = GetForegroundWindow() != pThis->_fgAtShow;
+            if (!close && ((GetAsyncKeyState(VK_LBUTTON) | GetAsyncKeyState(VK_RBUTTON) | GetAsyncKeyState(VK_MBUTTON)) & 0x8000))
+            {
+                POINT pt; RECT rc;
+                GetCursorPos(&pt);
+                GetWindowRect(hwnd, &rc);
+                close = !PtInRect(&rc, pt);
+            }
+            if (close)
+            {
+                Global::predContextValid = FALSE;
+                pThis->ClearCandidates();
             }
         }
         return 0;

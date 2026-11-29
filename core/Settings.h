@@ -94,6 +94,8 @@ std::wstring LearnedWordsPath();  // %APPDATA%\BornoTSF\learned-words.tsv
 std::wstring TutorialPath();      // local tutorial HTML (empty if not installed)
 std::wstring UserWordsPath();     // %APPDATA%\\BornoTSF\\user-words.txt
 std::wstring EnglishWordsPath();  // english.txt
+std::wstring BigramsPath();       // bigrams.txt (next-word data)
+std::wstring UserBigramsPath();   // %APPDATA%\\BornoTSF\\user-bigrams.txt
 void ConfigureSuggestionEngine(); // point the engine at all its files
 void EditAutoCorrect();
 void OpenDataFolder();

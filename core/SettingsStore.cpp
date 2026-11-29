@@ -7,6 +7,7 @@
 #include "Settings.h"
 #include "RegKey.h"
 #include "../suggestion/SuggestionEngine.h"
+#include "../suggestion/PredictionEngine.h"
 
 #include <ShlObj.h>
 #include <shellapi.h>
@@ -77,6 +78,7 @@ void LoadFromRegistry()
     Global::banglaDigits         = ReadDword(key, L"BanglaDigits", 1) != 0;
     Global::dariForPeriod        = ReadDword(key, L"DariForPeriod", 1) != 0;
     Global::maxCandidates        = Clamp(ReadDword(key, L"MaxCandidates", 9), 5, 9);
+    Global::nextWordPrediction   = ReadDword(key, L"NextWordPrediction", 1) != 0;
     Global::isImeEnabled         = ReadDword(key, L"BanglaMode", 1) != 0;
 }
 
@@ -103,6 +105,7 @@ void SaveToRegistry()
     key.SetDWORDValue(L"BanglaDigits", Global::banglaDigits ? 1 : 0);
     key.SetDWORDValue(L"DariForPeriod", Global::dariForPeriod ? 1 : 0);
     key.SetDWORDValue(L"MaxCandidates", Global::maxCandidates);
+    key.SetDWORDValue(L"NextWordPrediction", Global::nextWordPrediction ? 1 : 0);
 }
 
 #ifndef SPI_GETTHREADLOCALINPUTSETTINGS
@@ -152,6 +155,14 @@ std::wstring DictionaryPath()
 
 std::wstring LearnedWordsPath() { return UserDir() + L"\\learned-words.tsv"; }
 std::wstring UserWordsPath() { return UserDir() + L"\\user-words.txt"; }
+std::wstring UserBigramsPath() { return UserDir() + L"\\user-bigrams.txt"; }
+
+std::wstring BigramsPath()
+{
+    std::wstring user = UserDir() + L"\\dictionaries\\bigrams.txt";
+    if (FileExists(user)) return user;
+    return DataDir() + L"\\dictionaries\\bigrams.txt";
+}
 
 std::wstring EnglishWordsPath()
 {
@@ -169,6 +180,9 @@ void ConfigureSuggestionEngine()
     e.SetUserDataPath(LearnedWordsPath());
     e.SetUserWordsPath(UserWordsPath());
     e.SetEnglishPath(EnglishWordsPath());
+    CPredictionEngine& p = CPredictionEngine::Instance();
+    p.SetBasePath(BigramsPath());
+    p.SetUserPath(UserBigramsPath());
 }
 
 // Opens the user's auto-correct list in Notepad (copying the shared one first if needed).
