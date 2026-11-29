@@ -45,6 +45,7 @@
 #define MENU_ITEM_ID_LEARN              40033
 #define MENU_ITEM_ID_SHOW_EN            40034
 #define MENU_ITEM_ID_TUTORIAL           40035
+#define MENU_ITEM_ID_LEARN_AVRO         40036
 
 #define IDD_SETTINGS                    110
 #define IDD_ABOUT                       111

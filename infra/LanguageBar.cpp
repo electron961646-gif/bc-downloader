@@ -899,6 +899,7 @@ static HMENU BuildBornoMenu()
     AppendMenuW(menu, MF_STRING | phon | (Global::showEnglishCandidate ? MF_CHECKED : 0), MENU_ITEM_ID_SHOW_EN, L"ইংরেজি শব্দও দেখাও (Show English word)");
     AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
 
+    AppendMenuW(menu, MF_STRING, MENU_ITEM_ID_LEARN_AVRO, L"অভ্র শিখুন — পাঠ ও অনুশীলন (Learn Avro)");
     AppendMenuW(menu, MF_STRING, MENU_ITEM_ID_TUTORIAL, L"টিউটোরিয়াল ও কিম্যাপ (Tutorial)");
     AppendMenuW(menu, MF_STRING, MENU_ITEM_ID_SETTINGS, L"সেটিংস (Settings)...");
     AppendMenuW(menu, MF_STRING, MENU_ITEM_ID_KEYMAP, L"Online keymap");
@@ -990,6 +991,9 @@ STDAPI CLangBarItemButton::OnMenuSelect(UINT wID)
             break;
         case MENU_ITEM_ID_TUTORIAL:
             Settings::OpenTutorial();
+            break;
+        case MENU_ITEM_ID_LEARN_AVRO:
+            Settings::OpenDoc(L"Avro-Shikhun.html");
             break;
         case MENU_ITEM_ID_SETTINGS: {
             DialogBoxW(Global::dllInstanceHandle, MAKEINTRESOURCEW(IDD_SETTINGS), GetActiveWindow(), SettingsDlgProc);

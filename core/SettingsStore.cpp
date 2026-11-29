@@ -120,10 +120,10 @@ std::wstring TutorialPath()
     return FileExists(p) ? p : L"";
 }
 
-void OpenTutorial(LPCWSTR anchor)
+void OpenDoc(LPCWSTR fileName, LPCWSTR anchor)
 {
-    std::wstring local = TutorialPath();
-    if (!local.empty())
+    std::wstring local = DataDir() + L"\\docs\\" + fileName;
+    if (FileExists(local))
     {
         // ShellExecute drops "#anchor" on plain paths, so build a file:// URL.
         std::wstring url = L"file:///" + local;
@@ -135,6 +135,11 @@ void OpenTutorial(LPCWSTR anchor)
         return;
     }
     ShellExecuteW(NULL, L"open", L"https://borno.codepotro.com/docs/guide/keyboard-layouts.html?src=BornoTSF", NULL, NULL, SW_SHOWNORMAL);
+}
+
+void OpenTutorial(LPCWSTR anchor)
+{
+    OpenDoc(L"BornoTSF-Tutorial.html", anchor);
 }
 
 } // namespace Settings

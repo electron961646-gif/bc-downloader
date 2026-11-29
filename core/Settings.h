@@ -94,6 +94,7 @@ std::wstring LearnedWordsPath();  // %APPDATA%\BornoTSF\learned-words.tsv
 std::wstring TutorialPath();      // local tutorial HTML (empty if not installed)
 
 void OpenTutorial(LPCWSTR anchor = nullptr);
+void OpenDoc(LPCWSTR fileName, LPCWSTR anchor = nullptr);   // a page in ProgramData\\BornoTSF\\docs
 
 
 }  // namespace Settings

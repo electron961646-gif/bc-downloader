@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>অভ্র শিখুন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE: a friendly typing tutor — one word at a time, instant feedback, no lectures.
+   IDEA: a typing-school flash card: the Bangla word sits big on the card and your keys must build it.
+   PICTURE: the drill card (target word, your live output, progress dots) above a live Avro keyboard that lights the keys.
+   COLOUR and TYPE: Bangladesh green ground (dark default), cream ink, flag red only for the target word and errors; Hind Siliguri + Inter.
+   LAYOUT: sidebar of lessons with progress; one lesson view at a time; stacks on phones. */
+:root{color-scheme:dark;
+--bg:light-dark(#f6f4ec,#0c1d17);--panel:light-dark(#fff,#122a21);--panel2:light-dark(#eef0e6,#17352a);
+--ink:light-dark(#13261f,#f1eedf);--mute:light-dark(#55665e,#a9b8ad);--line:light-dark(#d8dccf,#24493a);
+--green:light-dark(#006a4e,#3fbf8f);--red:light-dark(#d4202f,#ff5a66);--key:light-dark(#fbfbf7,#1b3d31);--keyb:light-dark(#c9cfc1,#2c5a48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 'Hind Siliguri','Nirmala UI','Noto Sans Bengali',sans-serif;overflow-x:clip}
+code,kbd,input.rom,.lat{font-family:Inter,'Segoe UI',system-ui,sans-serif}
+kbd{display:inline-block;min-width:1.7em;padding:0 .45em;border:1px solid var(--keyb);border-bottom-width:3px;border-radius:6px;background:var(--key);font-size:.85em;line-height:1.6;text-align:center;white-space:nowrap}
+code{background:var(--panel2);padding:.05em .4em;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 16px;border-right:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:700;font-size:23px;line-height:1.15}.brand span{color:var(--red)}
+.sub{color:var(--mute);font-size:13.5px;margin:2px 0 14px}
+.bar{height:8px;border-radius:9px;background:var(--panel2);overflow:hidden;margin:6px 0 16px}.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a:hover,nav a.on{background:var(--panel2);color:var(--green)}
+nav a small{color:var(--mute);font:600 12px Inter,sans-serif;white-space:nowrap}nav a.done small{color:var(--green)}
+.grp{margin:14px 10px 4px;color:var(--mute);font-size:13px}
+.dl{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+button{font:600 15px/1 'Hind Siliguri',sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button.pri{background:var(--green);border-color:var(--green);color:light-dark(#fff,#0c1d17)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{max-width:1000px;padding:28px max(4vw,16px) 70px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin:0 0 6px;text-wrap:balance}
+h2{font-size:24px;margin:28px 0 8px}
+.lead{color:var(--mute);font-size:18px;max-width:66ch;margin:0 0 14px}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.rule{display:flex;gap:10px;align-items:baseline;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.rule code{background:none;padding:0;font-size:15px;font-weight:600}.rule b{font-size:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}
+.dots i.ok{background:var(--green);border-color:var(--green)}.dots i.cur{border:2px solid var(--red)}
+.target{font-size:clamp(44px,8vw,76px);font-weight:700;line-height:1.15;color:var(--red);text-align:center;margin:6px 0 2px;word-break:break-word}
+.tlabel{text-align:center;color:var(--mute);font-size:14px}
+input.rom{width:100%;font-size:22px;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:14px}
+input.rom.good{border-color:var(--green)}input.rom.bad{border-color:var(--red)}
+.live{min-height:52px;font-size:30px;text-align:center;margin-top:8px;word-break:break-word}
+.status{text-align:center;font-weight:600;min-height:28px}
+.status.good{color:var(--green)}.status.hint{color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.kb{margin-top:18px;display:grid;gap:5px;user-select:none}
+.row{display:grid;gap:5px}
+.r1,.r2{grid-template-columns:repeat(13,minmax(0,1fr))}.r3{grid-template-columns:.5fr repeat(11,minmax(0,1fr)) .5fr}.r4{grid-template-columns:1fr repeat(10,minmax(0,1fr)) 1fr}
+.k{position:relative;height:clamp(42px,5.8vw,58px);border:1px solid var(--keyb);border-bottom-width:3px;border-radius:8px;background:var(--key);transition:transform .12s,background .12s}
+.k.sp{border:0;background:none}
+.k .l{position:absolute;left:5px;top:2px;font:600 11px/1 Inter,sans-serif;color:var(--mute)}
+.k .n{position:absolute;right:6px;bottom:3px;font-size:clamp(13px,1.9vw,20px);line-height:1;font-weight:600}
+.k .s{position:absolute;right:6px;top:4px;font-size:clamp(11px,1.3vw,14px);line-height:1;color:var(--red)}
+.k.hit{transform:translateY(2px);background:var(--green)}.k.hit span{color:light-dark(#fff,#0c1d17)!important}
+.k.hint{box-shadow:0 0 0 3px var(--red) inset}
+.legend{font-size:13.5px;color:var(--mute);margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute);background:var(--panel2);font-weight:600}
+td.bn{font-size:21px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.note{border-left:4px solid var(--red);background:var(--panel);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.passage{font-size:26px;line-height:1.7;background:var(--panel2);border-radius:14px;padding:14px 18px;word-break:break-word}
+.passage span.ok{color:var(--green)}.passage span.bad{color:var(--red);text-decoration:underline}.passage span.now{background:light-dark(#ffe9a8,#3d3a14);border-radius:4px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:120px}
+.stat b{display:block;font:700 30px/1.1 Inter,sans-serif}.stat span{color:var(--mute);font-size:13.5px}
+textarea{width:100%;min-height:110px;font:18px/1.5 Inter,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.out{min-height:110px;padding:12px 16px;border-radius:12px;background:var(--panel2);font-size:28px;margin-top:10px;word-break:break-word}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:light-dark(#fff,#0c1d17);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.k,.bar i{transition:none}}
+@media(max-width:900px){.wrap{display:block}nav{position:sticky;top:0;z-index:5;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line)}
+nav .brand,nav .sub,nav .bar,nav .grp,nav .dl{display:none}#lessonLinks{display:contents}nav a{flex:none;white-space:nowrap}}
+@media(max-width:600px){.k .l{font-size:9px}.row,.kb{gap:3px}.passage{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="পাঠ">
+  <div class="brand">অভ্র <span>শিখুন</span></div>
+  <div class="sub">BornoTSF Pro · অভ্র ফোনেটিক কোর্স</div>
+  <div class="bar" title="মোট অগ্রগতি"><i id="totalBar"></i></div>
+  <div id="lessonLinks"></div>
+  <div class="grp">অনুশীলন ও সহায়তা</div>
+  <a href="#cheat" data-v="cheat">চিট শিট</a>
+  <a href="#speed" data-v="speed">স্পিড টেস্ট</a>
+  <a href="#free" data-v="free">ফ্রি অনুশীলন</a>
+  <a href="#setup" data-v="setup">অ্যাপে অভ্র চালু</a>
+  <div class="dl">
+    <button class="pri" id="dlBtn" type="button">⬇ ডাউনলোড</button>
+    <button id="resetBtn" type="button">অগ্রগতি মুছুন</button>
+  </div>
+</nav>
+<main>
+
+<section id="vLesson">
+  <h1 id="lTitle"></h1>
+  <p class="lead" id="lDesc"></p>
+  <div class="rules" id="lRules"></div>
+  <div class="card">
+    <div class="dots" id="dots"></div>
+    <div class="tlabel">এই বাংলাটি অভ্রতে টাইপ করুন</div>
+    <div class="target" id="target"></div>
+    <input class="rom" id="drill" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ইংরেজি অক্ষরে টাইপ করুন">
+    <div class="live" id="live" aria-live="polite"></div>
+    <div class="status" id="status"></div>
+    <div class="acts">
+      <button type="button" id="hintBtn">উত্তর দেখুন</button>
+      <button type="button" id="skipBtn">পরেরটা</button>
+      <button type="button" id="nextLesson" class="pri" hidden>পরের পাঠ →</button>
+    </div>
+    <div class="kb" id="kb" aria-hidden="true"></div>
+    <p class="legend">কি-এর নিচে = সাধারণ চাপ, উপরে লাল = Shift চেপে। “উত্তর দেখুন” চাপলে যে কি চাপতে হবে সেগুলো লাল দাগে দেখাবে।</p>
+  </div>
+</section>
+
+<section id="vCheat" hidden>
+  <h1>অভ্র চিট শিট</h1>
+  <p class="lead">সব নিয়ম এক পাতায়। প্রতিটি ফল এই পাতার অভ্র ইঞ্জিন দিয়ে তৈরি — BornoTSF-এর অভ্রর মতোই।</p>
+  <div class="cols">
+    <div><h2>স্বরবর্ণ ও কার</h2><table><thead><tr><th>কি</th><th>শুরুতে</th><th>কার</th></tr></thead><tbody id="cVowel"></tbody></table></div>
+    <div><h2>ব্যঞ্জনবর্ণ</h2><table><thead><tr><th>কি</th><th>বর্ণ</th><th>কি</th><th>বর্ণ</th></tr></thead><tbody id="cCons"></tbody></table></div>
+  </div>
+  <div class="cols">
+    <div><h2>যুক্তবর্ণ</h2><table><thead><tr><th>কি</th><th>ফল</th><th>কি</th><th>ফল</th></tr></thead><tbody id="cConj"></tbody></table></div>
+    <div><h2>ফলা, রেফ ও চিহ্ন</h2><table><thead><tr><th>কি</th><th>কাজ</th><th>উদাহরণ</th></tr></thead><tbody id="cSym"></tbody></table></div>
+  </div>
+  <div class="note">মনে রাখার কৌশল: <b>h</b> যোগ করলে মহাপ্রাণ (k→ক, kh→খ)। <b>বড় হাতের</b> T D N R = ট ড ণ ড়। <b>o</b> মানে কিছু না (অ-কার), <b>O</b> মানে ো। <b>A</b> সবসময় পূর্ণ আ।</div>
+</section>
+
+<section id="vSpeed" hidden>
+  <h1>স্পিড টেস্ট</h1>
+  <p class="lead">নিচের বাক্যগুলো অভ্রতে টাইপ করুন। প্রথম কি চাপলেই সময় শুরু হবে।</p>
+  <div class="passage" id="passage"></div>
+  <input class="rom" id="speedIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="স্পিড টেস্ট">
+  <div class="live" id="speedLive"></div>
+  <div class="stats">
+    <div class="stat"><b id="sWpm">০</b><span>শব্দ/মিনিট</span></div>
+    <div class="stat"><b id="sAcc">—</b><span>নির্ভুলতা</span></div>
+    <div class="stat"><b id="sTime">০:০০</b><span>সময়</span></div>
+  </div>
+  <div class="acts" style="justify-content:flex-start"><button type="button" id="speedNew" class="pri">নতুন বাক্য</button></div>
+</section>
+
+<section id="vFree" hidden>
+  <h1>ফ্রি অনুশীলন</h1>
+  <p class="lead">যা খুশি লিখুন, সাথে সাথে বাংলা দেখুন। কপি করে যেকোনো জায়গায় ব্যবহার করা যাবে।</p>
+  <textarea id="freeIn" spellcheck="false">ami bangla likhte shikhchi</textarea>
+  <div class="out" id="freeOut"></div>
+  <div class="acts" style="justify-content:flex-start"><button type="button" id="freeCopy">বাংলা কপি করুন</button></div>
+</section>
+
+<section id="vSetup" hidden>
+  <h1>BornoTSF-এ অভ্র চালু করুন</h1>
+  <p class="lead">এখানে যা শিখলেন, আসল অ্যাপে ঠিক তাই হবে — BornoTSF-এর অভ্র লেআউট উইন্ডোজের অভ্র কিবোর্ডের নিয়মে চলে।</p>
+  <table><thead><tr><th>কাজ</th><th>কীভাবে</th></tr></thead><tbody>
+    <tr><td>অভ্র লেআউট বাছাই</td><td><kbd>Win</kbd>+<kbd>Space</kbd> → “অভ্র”। অথবা টাস্কবারের বর্ণ আইকনে ডান-ক্লিক → কিবোর্ড লেআউট → অভ্র ফোনেটিক।</td></tr>
+    <tr><td>বাংলা ⇄ English</td><td>আইকনে বাম-ক্লিক, অথবা হটকি। অভ্রর মতো <kbd>F12</kbd> চাইলে ইনস্টলারে টিক দিন বা সেটিংসে বেছে নিন।</td></tr>
+    <tr><td>সাজেশন তালিকা</td><td>লেখার সময় তালিকা আসবে — <kbd>↓</kbd>/<kbd>↑</kbd> দিয়ে বাছুন, <kbd>Space</kbd>-এ বসান, বা মাউসে ক্লিক।</td></tr>
+    <tr><td>অটো-কারেক্ট</td><td>সেটিংস → “Phonetic auto correction” (পাঠ ৯-এর মতো ভুল বানান ঠিক করে)।</td></tr>
+    <tr><td>ইংরেজি শব্দ রাখা</td><td>তালিকার “EN” সারি বাছুন।</td></tr>
+  </tbody></table>
+</section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// Avro Phonetic for the browser — rules from Avro's phonetic grammar (OmicronLab / OpenBangla, MPL-2.0),
+// adjusted to match BornoTSF's Avro engine (a port of Windows Avro Keyboard): Shift+A always gives আ, km = ক্ম,
+// and Avro's auto-correct list is applied to whole words.
+const AvroPhonetic = (() => {
+  const G = {"p":[{"f":"NgkSh","r":"ঙ্ক্ষ"},{"f":"Ngkkh","r":"ঙ্ক্ষ"},{"f":"NGch","r":"ঞ্ছ"},{"f":"NGjh","r":"ঞ্ঝ"},{"f":"Nggh","r":"ঙ্ঘ"},{"f":"Ngkh","r":"ঙ্খ"},{"f":"Ngkx","r":"ঙ্ক্ষ"},{"f":"ShTh","r":"ষ্ঠ"},{"f":"Shph","r":"ষ্ফ"},{"f":"kShN","r":"ক্ষ্ণ"},{"f":"kShm","r":"ক্ষ্ম"},{"f":"kkhN","r":"ক্ষ্ণ"},{"f":"kkhm","r":"ক্ষ্ম"},{"f":"ngOI","r":"ঙ্গৈ"},{"f":"ngOU","r":"ঙ্গৌ"},{"f":"rri`","r":"ৃ"},{"f":"shch","r":"শ্ছ"},{"f":"...","r":"..."},{"f":"Gdh","r":"গ্ধ"},{"f":"Ghn","r":"ঘ্ন"},{"f":"NDh","r":"ণ্ঢ"},{"f":"NGc","r":"ঞ্চ"},{"f":"NGj","r":"ঞ্জ"},{"f":"NGr","r":"ঞর"},{"f":"NTh","r":"ণ্ঠ"},{"f":"Ngg","r":"ঙ্গ"},{"f":"Ngk","r":"ঙ্ক"},{"f":"Ngm","r":"ঙ্ম"},{"f":"Ngr","r":"ঙর"},{"f":"Ngx","r":"ঙ্ষ"},{"f":"OI`","r":"ৈ"},{"f":"OU`","r":"ৌ"},{"f":"Sch","r":"শ্ছ"},{"f":"ShN","r":"ষ্ণ"},{"f":"ShT","r":"ষ্ট"},{"f":"Shf","r":"ষ্ফ"},{"f":"Shk","r":"ষ্ক"},{"f":"Shm","r":"ষ্ম"},{"f":"Shp","r":"ষ্প"},{"f":"bdh","r":"ব্ধ"},{"f":"bhl","r":"ভ্ল"},{"f":"cNG","r":"চ্ঞ"},{"f":"cch","r":"চ্ছ"},{"f":"dbh","r":"দ্ভ"},{"f":"ddh","r":"দ্ধ"},{"f":"dgh","r":"দ্ঘ"},{"f":"dhm","r":"ধ্ম"},{"f":"dhn","r":"ধ্ন"},{"f":"ee`","r":"ী"},{"f":"gdh","r":"গ্ধ"},{"f":"ghn","r":"ঘ্ন"},{"f":"jNG","r":"জ্ঞ"},{"f":"jjh","r":"জ্ঝ"},{"f":"kSh","r":"ক্ষ"},{"f":"kkh","r":"ক্ষ"},{"f":"ksh","r":"কশ"},{"f":"kxN","r":"ক্ষ্ণ"},{"f":"kxm","r":"ক্ষ্ম"},{"f":"lbh","r":"ল্ভ"},{"f":"ldh","r":"ল্ধ"},{"f":"lgh","r":"লঘ"},{"f":"lkh","r":"লখ"},{"f":"lph","r":"লফ"},{"f":"mbh","r":"ম্ভ"},{"f":"mph","r":"ম্ফ"},{"f":"mpl","r":"মপ্ল"},{"f":"mth","r":"ম্থ"},{"f":"nTh","r":"ন্ঠ"},{"f":"nch","r":"ঞ্ছ"},{"f":"ndh","r":"ন্ধ"},{"f":"ngI","r":"ঙ্গী"},{"f":"ngO","r":"ঙ্গো"},{"f":"ngU","r":"ঙ্গূ"},{"f":"nga","r":"ঙ্গা"},{"f":"nge","r":"ঙ্গে"},{"f":"ngh","r":"ঙ্ঘ"},{"f":"ngi","r":"ঙ্গি"},{"f":"ngo","r":"ঙ্গ"},{"f":"ngr","r":"ংর"},{"f":"ngu","r":"ঙ্গু"},{"f":"njh","r":"ঞ্ঝ"},{"f":"nkh","r":"ঙ্খ"},{"f":"nsh","r":"নশ"},{"f":"nth","r":"ন্থ"},{"f":"oo`","r":"ু"},{"f":"phl","r":"ফ্ল"},{"f":"psh","r":"পশ"},{"f":"rrZ","r":"রর‍্য"},{"f":"rri","r":"ৃ","x":[{"r":"ঋ","m":[["p","!consonant",""]]},{"r":"ঋ","m":[["p","punctuation",""]]}]},{"f":"rry","r":"রর‍্য"},{"f":"shc","r":"শ্চ"},{"f":"shl","r":"শ্ল"},{"f":"shm","r":"শ্ম"},{"f":"shn","r":"শ্ন"},{"f":"sht","r":"শ্ত"},{"f":"skh","r":"স্খ"},{"f":"skl","r":"স্ক্ল"},{"f":"sph","r":"স্ফ"},{"f":"spl","r":"স্প্ল"},{"f":"sth","r":"স্থ"},{"f":"t``","r":"ৎ"},{"f":"tth","r":"ত্থ"},{"f":",,","r":"্‌"},{"f":"..","r":"।।"},{"f":".`","r":"."},{"f":":`","r":":"},{"f":"AZ","r":"অ্যা"},{"f":"A`","r":"া"},{"f":"DD","r":"ড্ড"},{"f":"Dh","r":"ঢ"},{"f":"GG","r":"জ্ঞ"},{"f":"GN","r":"গ্ণ"},{"f":"Gg","r":"জ্ঞ"},{"f":"Gh","r":"ঘ"},{"f":"Gl","r":"গ্ল"},{"f":"Gm","r":"গ্ম"},{"f":"Gn","r":"গ্ন"},{"f":"I`","r":"ী"},{"f":"ND","r":"ণ্ড"},{"f":"NG","r":"ঞ"},{"f":"NN","r":"ণ্ণ"},{"f":"NT","r":"ণ্ট"},{"f":"Ng","r":"ঙ"},{"f":"Nm","r":"ণ্ম"},{"f":"Nn","r":"ণ্ন"},{"f":"OI","r":"ৈ","x":[{"r":"ঐ","m":[["p","!consonant",""]]},{"r":"ঐ","m":[["p","punctuation",""]]}]},{"f":"OU","r":"ৌ","x":[{"r":"ঔ","m":[["p","!consonant",""]]},{"r":"ঔ","m":[["p","punctuation",""]]}]},{"f":"O`","r":"ো"},{"f":"Rg","r":"ড়্গ"},{"f":"Rh","r":"ঢ়"},{"f":"Sc","r":"শ্চ"},{"f":"Sc","r":"শ্চ"},{"f":"Sh","r":"ষ"},{"f":"Sl","r":"শ্ল"},{"f":"Sm","r":"শ্ম"},{"f":"Sn","r":"শ্ন"},{"f":"St","r":"শ্ত"},{"f":"TT","r":"ট্ট"},{"f":"Th","r":"ঠ"},{"f":"Tm","r":"ট্ম"},{"f":"U`","r":"ূ"},{"f":"^`","r":"^"},{"f":"aZ","r":"অ্যা"},{"f":"a`","r":"া"},{"f":"bb","r":"ব্ব"},{"f":"bd","r":"ব্দ"},{"f":"bh","r":"ভ"},{"f":"bj","r":"ব্জ"},{"f":"bl","r":"ব্ল"},{"f":"cc","r":"চ্চ"},{"f":"ch","r":"ছ"},{"f":"dd","r":"দ্দ"},{"f":"dg","r":"দ্গ"},{"f":"dh","r":"ধ"},{"f":"dm","r":"দ্ম"},{"f":"dv","r":"দ্ভ"},{"f":"e`","r":"ে"},{"f":"ee","r":"ী","x":[{"r":"ঈ","m":[["p","!consonant",""],["s","!exact","`"]]},{"r":"ঈ","m":[["p","punctuation",""],["s","!exact","`"]]}]},{"f":"fl","r":"ফ্ল"},{"f":"gG","r":"জ্ঞ"},{"f":"gN","r":"গ্ণ"},{"f":"gg","r":"জ্ঞ"},{"f":"gh","r":"ঘ"},{"f":"gl","r":"গ্ল"},{"f":"gm","r":"গ্ম"},{"f":"gn","r":"গ্ন"},{"f":"hN","r":"হ্ণ"},{"f":"hl","r":"হ্ল"},{"f":"hm","r":"হ্ম"},{"f":"hn","r":"হ্ন"},{"f":"i`","r":"ি"},{"f":"jh","r":"ঝ"},{"f":"jj","r":"জ্জ"},{"f":"kT","r":"ক্ট"},{"f":"kh","r":"খ"},{"f":"kk","r":"ক্ক"},{"f":"kl","r":"ক্ল"},{"f":"ks","r":"ক্স"},{"f":"kt","r":"ক্ত"},{"f":"kx","r":"ক্ষ"},{"f":"lD","r":"ল্ড"},{"f":"lT","r":"ল্ট"},{"f":"lb","r":"ল্ব"},{"f":"lg","r":"ল্গ"},{"f":"lk","r":"ল্ক"},{"f":"ll","r":"ল্ল"},{"f":"lm","r":"ল্ম"},{"f":"lp","r":"ল্প"},{"f":"lv","r":"ল্ভ"},{"f":"mb","r":"ম্ব"},{"f":"mf","r":"ম্ফ"},{"f":"ml","r":"ম্ল"},{"f":"mm","r":"ম্ম"},{"f":"mn","r":"ম্ন"},{"f":"mp","r":"ম্প"},{"f":"mv","r":"ম্ভ"},{"f":"nD","r":"ন্ড"},{"f":"nT","r":"ন্ট"},{"f":"nc","r":"ঞ্চ"},{"f":"nd","r":"ন্দ"},{"f":"ng","r":"ং"},{"f":"nj","r":"ঞ্জ"},{"f":"nk","r":"ঙ্ক"},{"f":"nm","r":"ন্ম"},{"f":"nn","r":"ন্ন"},{"f":"ns","r":"ন্স"},{"f":"nt","r":"ন্ত"},{"f":"oZ","r":"অ্য"},{"f":"o`","r":""},{"f":"oo","r":"ু","x":[{"r":"উ","m":[["p","!consonant",""],["s","!exact","`"]]},{"r":"উ","m":[["p","punctuation",""],["s","!exact","`"]]}]},{"f":"pT","r":"প্ট"},{"f":"ph","r":"ফ"},{"f":"pl","r":"প্ল"},{"f":"pn","r":"প্ন"},{"f":"pp","r":"প্প"},{"f":"ps","r":"প্স"},{"f":"pt","r":"প্ত"},{"f":"rZ","r":"র‍্য","x":[{"r":"্র্য","m":[["p","consonant",""],["p","!exact","r"],["p","!exact","y"],["p","!exact","w"],["p","!exact","x"]]}]},{"f":"rr","r":"রর","x":[{"r":"র্","m":[["p","!consonant",""],["s","!vowel",""],["s","!exact","r"],["s","!punctuation",""]]},{"r":"্রর","m":[["p","consonant",""],["p","!exact","r"]]}]},{"f":"ry","r":"র‍্য","x":[{"r":"্র্য","m":[["p","consonant",""],["p","!exact","r"],["p","!exact","y"],["p","!exact","w"],["p","!exact","x"]]}]},{"f":"sT","r":"স্ট"},{"f":"sf","r":"স্ফ"},{"f":"sh","r":"শ"},{"f":"sk","r":"স্ক"},{"f":"sl","r":"স্ল"},{"f":"sm","r":"স্ম"},{"f":"sn","r":"স্ন"},{"f":"sp","r":"স্প"},{"f":"st","r":"স্ত"},{"f":"th","r":"থ"},{"f":"tm","r":"ত্ম"},{"f":"tn","r":"ত্ন"},{"f":"tt","r":"ত্ত"},{"f":"u`","r":"ু"},{"f":"vl","r":"ভ্ল"},{"f":"$","r":"৳"},{"f":",","r":","},{"f":".","r":"।","x":[{"r":".","m":[["s","number",""]]}]},{"f":"0","r":"০"},{"f":"1","r":"১"},{"f":"2","r":"২"},{"f":"3","r":"৩"},{"f":"4","r":"৪"},{"f":"5","r":"৫"},{"f":"6","r":"৬"},{"f":"7","r":"৭"},{"f":"8","r":"৮"},{"f":"9","r":"৯"},{"f":":","r":"ঃ","x":[{"r":":","m":[["s","number",""]]}]},{"f":"D","r":"ড"},{"f":"G","r":"গ"},{"f":"I","r":"ী","x":[{"r":"ঈ","m":[["p","!consonant",""],["s","!exact","`"]]},{"r":"ঈ","m":[["p","punctuation",""],["s","!exact","`"]]}]},{"f":"J","r":"জ"},{"f":"N","r":"ণ"},{"f":"O","r":"ো","x":[{"r":"ও","m":[["p","!consonant",""]]},{"r":"ও","m":[["p","punctuation",""]]}]},{"f":"R","r":"ড়"},{"f":"S","r":"শ"},{"f":"T","r":"ট"},{"f":"U","r":"ূ","x":[{"r":"ঊ","m":[["p","!consonant",""],["s","!exact","`"]]},{"r":"ঊ","m":[["p","punctuation",""],["s","!exact","`"]]}]},{"f":"Y","r":"য়"},{"f":"Z","r":"্য"},{"f":"^","r":"ঁ"},{"f":"`","r":""},{"f":"a","r":"া","x":[{"r":"আ","m":[["p","punctuation",""],["s","!exact","`"]]},{"r":"য়া","m":[["p","!consonant",""],["p","!exact","a"],["s","!exact","`"]]},{"r":"আ","m":[["p","exact","a"],["s","!exact","`"]]}]},{"f":"b","r":"ব"},{"f":"c","r":"চ"},{"f":"d","r":"দ"},{"f":"e","r":"ে","x":[{"r":"এ","m":[["p","!consonant",""],["s","!exact","`"]]},{"r":"এ","m":[["p","punctuation",""],["s","!exact","`"]]}]},{"f":"f","r":"ফ"},{"f":"g","r":"গ"},{"f":"h","r":"হ"},{"f":"i","r":"ি","x":[{"r":"ই","m":[["p","!consonant",""],["s","!exact","`"]]},{"r":"ই","m":[["p","punctuation",""],["s","!exact","`"]]}]},{"f":"j","r":"জ"},{"f":"k","r":"ক"},{"f":"l","r":"ল"},{"f":"m","r":"ম"},{"f":"n","r":"ন"},{"f":"o","r":"","x":[{"r":"ও","m":[["p","vowel",""],["p","!exact","o"]]},{"r":"অ","m":[["p","vowel",""],["p","exact","o"]]},{"r":"অ","m":[["p","punctuation",""]]}]},{"f":"p","r":"প"},{"f":"q","r":"ক"},{"f":"r","r":"র","x":[{"r":"্র","m":[["p","consonant",""],["p","!exact","r"],["p","!exact","y"],["p","!exact","w"],["p","!exact","x"],["p","!exact","Z"]]}]},{"f":"s","r":"স"},{"f":"t","r":"ত"},{"f":"u","r":"ু","x":[{"r":"উ","m":[["p","!consonant",""],["s","!exact","`"]]},{"r":"উ","m":[["p","punctuation",""],["s","!exact","`"]]}]},{"f":"v","r":"ভ"},{"f":"w","r":"ও","x":[{"r":"ওয়","m":[["p","punctuation",""],["s","vowel",""]]},{"r":"্ব","m":[["p","consonant",""]]}]},{"f":"x","r":"ক্স","x":[{"r":"এক্স","m":[["p","punctuation",""]]}]},{"f":"y","r":"্য","x":[{"r":"য়","m":[["p","!consonant",""],["p","!punctuation",""]]},{"r":"ইয়","m":[["p","punctuation",""]]}]},{"f":"z","r":"য"},{"f":"km","r":"ক্ম"}],"v":"aeiou","c":"bcdfghjklmnpqrstvwxyz","n":"1234567890","cs":"oiudgjnrstyz"};
+  const AC = {"8D":"8D",":'(":":'(",":(":":(",":)":":)",":*":":*",":-)":":-)",":-<":":-<",":-D":":-D",":3":":3",":<":":<",":>":":>",":D":":D",":O":":O",":[":":[",":\\":":\\",":]":":]",":^)":":^)",":^o":":^o",":c":":c",":c)":":c)",":{":":{",":|":":|",":}":":}",";D":";D","<3":"<3","B(":"B(","B)":"B)","B-)":"B-)","I-)":"I-)","L-)":"L-)","O-O":"O-O","O3O":"O3O","O:)":"O:)","O:-)":"O:-)","OK":"Oke","OS":"Oes","O_O":"O_O","O_o":"O_o","Ojondar":"Ojon`dar","Ok":"Oke","Okalotnama":"Okalot`nama","Okalotnamate":"Okalot`namate","Okalotnamay":"Okalot`namay","OlTanO":"Ol`TanO","Olkopi":"Ol`kopi","Omra":"Om`ra","Omrah":"Om`rah,,","SOnni":"SOn`ni","ShOloana":"ShOlo`ana","Sobdaho":"Sob`daho","Sobdahok":"Sob`dahok","Sobdahon":"Sob`dahon","Sobdeho":"Sob`deho","Takri":"Tak`ri","Talbahana":"Tal`bahana","TalmaTal":"Tal`maTal","Thakrun":"Thak`run","Thandi":"Than`di","Thandidi":"Than`didi","ThikThik":"Thik`Thik","Thikmoto":"Thik`moto","ThonThon":"Thon`Thon","ThonThone":"Thon`Thone","TikTik":"Tik`Tik","TikTiki":"Tik`Tiki","TipTip":"Tip`Tip","Tips":"Tip`s","Tipsohi":"Tip`sohi","Tipsoi":"Tip`soi","TokTok":"Tok`Tok","TolTol":"Tol`Tol","TolTole":"Tol`Tole","Tolmol":"Tol`mol","TonTon":"Ton`Ton","TonTonani":"Ton`Tonani","TonTone":"Ton`Tone","TosTos":"Tos`Tos","TosTosa":"Tos`Tosa","TosTose":"Tos`Tose","TukTak":"Tuk`Tak","TukTuke":"Tuk`Tuke","Tukra":"Tuk`ra","Tukra-Takra":"Tuk`ra-Tak`ra","TukraTa":"Tuk`raTa","TukraTakra":"Tuk`raTak`ra","TukraTi":"Tuk`raTi","TukragulO":"Tuk`ragulO","Tukri":"Tuk`ri","Tukrite":"Tuk`rite","TunTun":"Tun`Tun","TunTuni":"Tun`Tuni","TusTus":"Tus`Tus","TusTusa":"Tus`Tusa","TusTuse":"Tus`Tuse","X(":"X(","XD":"XD","X_X":"X_X","abdomen":"oZabDOmen","academy":"oZakaDemi","access":"oZaxes","account":"oZakaunT","acer":"esar","action":"oZakSan","active":"oZakTiv","activity":"oZakTiviTi","adapter":"oZaDapTar","add":"oZaD","adjust":"oZaDjasT","adobe":"oZaDOb","adsense":"aZDsens","advertisement":"oZaDvarrTaijmenT","adwords":"oZaD`OyarrDs","aeroplane":"erOplen","africa":"afrika","aids":"eiDs","aingoto":"ain`goto","ainjIbI":"ain`jIbI","ainkanun":"ain`kanun","ainmafik":"ain`mafik","ainmaphik":"ain`maphik","ainmontrI":"ain`montrI","ainmontroNaloy":"ain`montroNaloy","ainmote":"ain`mote","ainmoto":"ain`moto","ainsocib":"ain`socib","ainsommoto":"ain`sommoto","ainsongoto":"ain`songoto","airport":"eyarpOrrT","airtel":"eyarTel","airway":"ear`we","airways":"ear`wej","akkelguRum":"akkel`guRum","aktel":"ekoTel","alOkmala":"alOk`mala","alOkmoy":"alOk`moy","alOksojja":"alOk`sojja","alOksongket":"alOk`songket","alOkstombho":"alOk`stombho","alOkstomvo":"alOk`stomvo","alarm":"aZlarrm","album":"oZal`bam","algOch":"al`gOch","almari":"al`mari","alphabet":"oZalfabeT","alpin":"al`pin","alt":"olT","america":"amerika","american":"amerikan","anandabajar":"anondobajar","anandabazar":"anondobajar","anatomy":"oZanaTomi","and":"oZanD","andhra":"ondhro","angle":"oZangel","antenna":"oZanTena","antivirus":"aZnTivairas","apna":"ap`na","apnaapni":"ap`naap`ni","aponkar":"apon`kar","app":"oZap","apple":"oZapol","application":"oZaplikeSan","apply":"aZplai","april":"epril","arab":"arb","arabia":"arob","archive":"arrkaiv","argentina":"arrjenTina","army":"arrmi","article":"arrTikel","artist":"arrTisT","asbenna":"asben`na","asenni":"asen`ni","asia":"eSia","asle":"as`le","aslen":"as`len","asli":"as`li","asman":"as`man","asmanI":"as`manI","assistant":"oZasisTyanT","association":"oZasOsiyeSan","atm":"eTiem","audio":"oDiO","auditorium":"oDiTOriam","august":"ogasT","australia":"osTreliya","authority":"othoriTi","auto":"oTO","automatic":"oTOmeTik","automobile":"oTOmObail","autopsy":"oTOpsi","avast":"oZavasT","avenue":"oZavenyu","avro":"ovro","avroo":"ovroO","b-(":"b-(","babohar":"bybohar","back":"byak","background":"byakgraunD","backspace":"byak`spes","backup":"byak`ap","badminton":"byaDminTon","baksongzom":"bak`songzom","baksongzomI":"bak`songzomI","baksorrboswo":"bak`sorrboswo","ballot":"byaloT","ballygunge":"baligonj","banasree":"bonSrI","bank":"byangk","baseball":"bes,,bol","basundhara":"bosundhora","battery":"byaTari","beat":"biT","bengal":"bengol","bengali":"bengoli","bharat":"bharot","bicycle":"baisaikel","bidyut":"bidyut``","bikkhato":"bikhyato","bill":"bil","biochemistry":"bayOkemisTri","biology":"bayOlji","birthday":"barrthDe","bismilla":"bis`milla","bismillah":"bis`millah","bismillahir":"bis`millahir","bit":"biT","blackberry":"blyakberi","bloc":"blok","block":"blok","blogger":"blogar","blouse":"blauj","blue":"blu","bluetooth":"bluTuth","board":"bOrrD","bodmaish":"bod`maish","bodmaishi":"bod`maishi","bodmash":"bod`mash","bodmashi":"bod`mashi","bodmayeshi":"bod`mayeshi","bodmejaj":"bod`mejaj","bodmejajI":"bod`mejajI","bodrag":"bod`rag","bodragI":"bod`ragI","bogra":"boguRa","bolbona":"bol`bona","bolenni":"bolen`ni","bolle":"bol`le","bollei":"bol`lei","bollywood":"boliuD","bonna":"bonya","boolean":"bulian","borno":"borrNo","bornor":"borrNor","bornote":"borrNote","bosenni":"bosen`ni","botany":"bOTani","brake":"brek","brazil":"brajil","brb":"ekTu pore aschi","break":"brek","britain":"briTen","british":"briTiS","broadband":"broDbyanD","browser":"braujar","brush":"brash","bsc":"bi`es`si","btv":"biTivi","building":"bilDing","bulb":"balb","bullet":"buleT","bus":"bas","business":"bijnes","button":"baTon","buzz":"baj","byarrtho":"by`rrtho","byay":"by`Y","byrrth":"by`rrth","byrrthta":"by`rrthta","byrrthtay":"by`rrthtay","byte":"baiT","byy":"by`Y","cable":"keb,,l","cadre":"kyaDar","cake":"kek","cakranI":"cak`ranI","cakri":"cak`ri","cakri-bakri":"cak`ri-bak`ri","cakribakri":"cak`ribak`ri","cakrihIn":"cak`rihIn","calculator":"kyal`kuleTor","calcutta":"kyal`kaTa","calendar":"kyalenDar","calkata":"kol`kata","calkumRO":"cal`kumRO","calkumRa":"cal`kumRa","call":"kol","camera":"kyamera","canada":"kanaDa","cancel":"kyan`sel","canon":"kyanon","canvas":"kyanvas","capacity":"kyapasiTi","capisna":"capis`na","capisne":"capis`ne","capital":"kyapiTal","caplO":"cap`lO","caplam":"cap`lam","caple":"cap`le","caplei":"cap`lei","caplen":"cap`len","caplo":"cap`lo","caps":"kyap,,s","captam":"cap`tam","capte":"cap`te","capten":"cap`ten","capti":"cap`ti","captis":"cap`tis","capture":"kyapcar","card":"karrD","cargo":"karrgO","carrier":"kyariyar","carry":"kyari","cartoon":"karrTun","cassette":"kyaseT","catalog":"kyaTalog","catalogue":"kyaTalog","cd":"siDi","cell":"sel","cent":"senT","century":"sencuri","certificate":"sarrTifikeT","certification":"sarrTifikeSan","chair":"ceyar","chairman":"ceyarmyan","chalk":"cok","chamber":"cembar","channel":"cyanel","character":"kyarekTar","charge":"carrj","charger":"carrjar","chat":"cyaT","chatgpt":"cyaTjipiTi","check-post":"cekpOsT","checkpost":"cekpOsT","chemical":"kemikyal","chemistry":"kemisTri","chennai":"cennai","chicken":"ciken","china":"cayna","chinese":"cainIj","chittagong":"cTrgram","chokkaTO":"chok","chokkaTa":"chok`kaTa","chokkaTun":"chok","chokkagoj":"chok`kagoj","chrome":"krOm","cikmik":"cik`mik","cikmike":"cik`mike","cimney":"cim`ni","cinema":"sinema","circle":"sarrkel","circular":"sarrkular","circus":"sarrkas","city":"siTi","citycell":"siTisel","civil":"sivil","class":"klas","clear":"kliyar","click":"klik","clip":"klip","clipboard":"klipbOrrD","close":"klOj","close-up":"klOs-ap","club":"klab","cm":"semi.`","coach":"kOc","coal":"kOl","code":"kOD","codepotro":"kODpotro","codepotror":"kODpotror","codepotrote":"kODpotrote","coin":"koyen","college":"kolej","comilla":"kumilla","comment":"komenT","commerce":"komarrs","commercial":"komarrshial","commission":"komish`n","committee":"komiTi","community":"komiuniTi","compaq":"kom`pyak","complain":"kom`plein","computer":"kompiuTar","computing":"kompiuTing","conductor":"konDakTor","conference":"konfarens","configuration":"konfigareshon","consortium":"konsorrTiam","control":"konTrOl","convert":"konvarrT","converter":"konvarrTar","cookie":"kuki","copy":"kpi","copyright":"kpiraiT","correct":"karekT","council":"kaunsil","courier":"kZuriyar","court":"kOrrT","courtship":"kOrrTSip","coxsbajar":"koxbajar","crack":"kryak","cream":"krim","credit":"kreDiT","crest":"kresT","cricket":"krikeT","cricketer":"krikeTar","crime":"kraim","criminal":"kriminal","cross":"kros","crystal":"krisTal","cuba":"kiuba","current":"karenT","cursor":"karrsor","custom":"kasTm","cycle":"saikel","dOkandar":"dOkan`dar","dOkandari":"dOkan`dari","dOkla":"dOk`la","dairy":"Deyari","darjeeling":"darrjiling","dashboard":"DyaSbOrrD","dead":"DeD","debbhokti":"deb`bhokti","debbhokto":"deb`bhokto","debit":"DebiT","debug":"Dibag","december":"Disembor","default":"DifolT","define":"Difain","definite":"DefiniT","definitely":"DefineTli","definition":"DefineSan","defragment":"Difryag`menT","defragmenter":"Difryag`menTar","degree":"Digri","delete":"DiliT","delhi":"dilli","delivery":"Delivari","dell":"Del","dentist":"DenTisT","design":"Dijain","designer":"Dijainar","desktop":"DeskTop","detective":"DiTekTiv","developar":"Developar","developer":"Developar","development":"DevelopmenT","device":"Divais","dhUmpan":"dhUm`pan","dhUmpayI":"dhUm`payI","dhaka":"Dhaka","dialog":"Daylog","dialogue":"Daylog","diamond":"DaymonD","diary":"Dayeri","dictionary":"Dik`shonarI","diesel":"Dijel","digicam":"Dijikyam","digit":"DijiT","digital":"DijiTal","dingoto":"din`goto","dinkal":"din`kal","dinman":"din`man","dinmane":"din`mane","dinmojur":"din`mojur","dinner":"Dinar","diplay":"Disople","director":"DirekTor","directx":"DirekT-x","disk":"Disk","display":"Dis`ple","dissection":"DisekSan","doSombar":"doSom`bar","doctor":"Daktar","document":"DokumenT","documents":"DokumenTs","dollar":"Dolar","domain":"DOmein","dongle":"Dongol","doshombar":"doshom`bar","download":"DaunlOD","draft":"Draf,,T","drawing":"Droying","dreamweaver":"Drim`wevar","drive":"Draiv","driver":"Draivar","drug":"Drag","dukkher":"dU::kher","dukkho":"dU::kho","dur":"dUr","durga":"durrga","dutch":"Dac","e-mail":"i-mel","earth":"arrth","east":"isT","easy":"iji","edit":"eDiT","edition":"eDishon","editor":"eDiTor","eid":"Id","ekTa":"ek`Ta","ekTaka":"ek`Taka","ekTana":"ek`Tana","ekTane":"ek`Tane","ekTao":"ek`Tao","ekTi":"ek`Ti","ekTu":"ek`Tu","ekTuk":"ek`Tuk","ekTuku":"ek`Tuku","ekhonkar":"ekhon`kar","ekkal":"ek`kal","ekkalIn":"ek`kalIn","ekkendrIyo":"ek`kendrIyo","ekkotha":"ek`kotha","ekla":"ek`la","ekmatra":"ek`matra","ekmatro":"ek`matro","ekmatrrik":"ek`matrrik","ekmon":"ek`mon","ekmona":"ek`mona","ekmot":"ek`mot","ekmotalombI":"ek`motalombI","ekmukh":"ek`mukh","ekmukhI":"ek`mukhI","ekmukhIkoroN":"ek`mukhIkoroN","ekmukhO":"ek`mukhO","ekrOkha":"ek`rOkha","ekrUp":"ek`rUp","ekrob":"ek`rob","ekrokom":"ek`rokom","ekrokombhabe":"ek`rokom`bhabe","ekrokomvabe":"ek`rokom`vabe","ekrotti":"ek`rotti","eksathe":"ek`sathe","eksonge":"ek`songe","eksthan":"ek`sthan","ektal":"ek`tal","ektala":"ek`tala","ektara":"ek`tara","ektil":"ek`til","ektola":"ek`tola","ektolay":"ek`tolay","ektomo":"ek`tomo","ektontrI":"ek`tontrI","ektontro":"ek`tontro","ektoro":"ek`toro","ektorofa":"ek`torofa","ektoropha":"ek`toropha","election":"ilekSan","electric":"ilekTrik","electrical":"ilekTrikyal","electricity":"ilekTrisiTi","electronic":"ilekTronik","electronics":"ilekTroniks","email":"imeil","emirates":"emireT,,s","emni":"em`ni","emnikore":"em`nikore","emnitoro":"em`nitoro","emnivabe":"em`nivabe","emonTa":"emon`Ta","emonTi":"emon`Ti","emonki":"emon`ki","emontoro":"emon`toro","empire":"empayar","encoding":"en`kODing","end":"enD","engine":"injin","engineer":"injiniyar","engineering":"injiniyaring","england":"inglyanD","english":"inglish","enter":"enTar","entrance":"enTrans","entries":"enTrij,,","entry":"enTri","epsiode":"episOD","epson":"ep`son","erricson":"erik`san","etyadi":"ityadi","euro":"iurO","europe":"iurOp","event":"ivenT","everest":"evaresT","excel":"exel","exchange":"excenj","exercise":"exarsaij","extension":"xTensan","fa^ktal":"fa^k`tal","facebook":"feisbuk","fantasy":"fyanTasi","fashion":"fyashan","father":"fadar","fatna":"fat`na","february":"februarI","fedora":"feDOra","feed":"feeD","felbe":"fel`be","felben":"fel`ben","felbi":"fel`bi","felbo":"fel`bo","fellam":"fel`lam","felle":"fel`le","fellen":"fel`len","felleo":"fel`leo","felli":"fel`li","fello":"fel`lo","fiction":"fikSan","file":"fail","filter":"filTar","final":"fainal","finance":"fainans","find":"fainD","fine":"fain","finki":"fin`ki","firefox":"fayarfox","firenni":"firen`ni","firewire":"fayar`war","fitna":"fit`na","fixed":"fixD","flash":"flyaS","flickr":"flik,,r","floppy":"flopi","flyover":"flaiOvar","folder":"fOlDar","footage":"fuTej","football":"fuTbol","forensic":"forensik","form":"forrm","format":"formyaT","forum":"fOram","forward":"for`warrD","fossil":"fosil","fossils":"fosil,,s","foundation":"faunDeshon","fountain":"faunTen","france":"frans","freeware":"freeOyZar","friend":"frenD","front":"fronT","frontpage":"fronTpej","fulbabu":"ful`babu","fulbagan":"ful`bagan","fulkopi":"ful`kopi","fund":"fanD","fuslanO":"fus`lanO","fusle":"fus`le","fusliye":"fus`liye","fuzzy":"faji","gObre":"gOb`re","gOlgal":"gOl`gal","gOlmal":"gOl`mal","gOlmele":"gOl`mele","gOlmoric":"gOl`moric","gOlpata":"gOl`pata","galgolpo":"gal`golpo","gallery":"gyalari","galmondo":"gal`mondo","game":"gem","gamla":"gam`la","ganI":"gganI","gariahat":"goRiahaT","gatarrthe":"ggatarrthe","gb":"jibi","generation":"jenareSon","geography":"jiografi","german":"jarrman","germany":"jarrmani","ghagra":"ghag`ra","ghapla":"ghap`la","ghora":"ghORa","ghori":"ghoRi","ghumanni":"ghuman`ni","ghurenni":"ghuren`ni","gilTi":"gil`Ti","girl":"garrl","github":"giT`hab","gland":"glyanD","glass":"glas","global":"glObal","globalisation":"glObalaijeSan","globalization":"glObalaijeSan","gmail":"jimeil","gogoncarI":"gogon`carI","gogoncor":"gogon`cor","gogoncumbI":"gogon`cumbI","gogonsporrshI":"gogon`sporrshI","good":"gooD","google":"googol","government":"govorrn`menT","grasnalI":"gras`nalI","great":"greT","greece":"grIs","greenland":"grInlyanD","group":"grup","guard":"garrD","gubre":"gub`re","guide":"gaiD","gujrat":"guj`rat","gunda":"gunDa","gynaecology":"gainekOloji","ha^Tenni":"ha^Ten`ni","hack":"hyak","haj":"hoj","hall":"hol","hamla":"ham`la","hanger":"hyaNggar","haora":"haORa","hard":"harrD","harddisk":"harrDoDisk","hardware":"harrD`OyZar","harmonium":"harmOniam","hature":"hatuRe","head":"heD","health":"hel,,th","heart":"harrT","heatsink":"hiTsink","hekmot":"hek`mot","hell":"hel","helper":"helpar","hertz":"harrj","hi-fi":"hai-fai","hifi":"haifai","history":"hisTri","hmm":"hum","hockey":"hoki","hokkotha":"hok`kotha","hollywood":"holiuD","home":"hOm","hostel":"hOsTel","hotel":"hOTel","hotkey":"hoT-ki","howra":"haORa","howrah":"haORa","hp":"eicpi","human":"hiumyan","hyderabad":"hayderabad","hydrojen":"haiDrOjen","hype":"haip","ibm":"aibiem","icon":"aikon","idiot":"iDiyoT","ie":"aii","image":"imej","imageready":"imej`reDi","imageshack":"imejSyak","imambaRi":"imam`baRi","imandar":"iman`dar","imandarI":"iman`darI","inch":"inci","inches":"inci","include":"inokluD","indhondata":"indhon`data","indhondatrI":"indhon`datrI","india":"inDia","indian":"inDian","info":"infO","information":"inforrmeSon","infrared":"infrareD","injection":"injekshan","input":"inpuT","install":"insTol","institute":"insiTiuT","insurance":"in`siOrens","insure":"insiOr","interface":"inTarfes","international":"inTarnyashonal","internet":"inTarneT","ipad":"aipyaD","iphone":"aifOn","ipod":"aipoD","iron":"ayron","island":"ailyanD","italy":"iTali","item":"aiTem","itihaslekhok":"itihas`lekhok","jOsna":"jZOt``sna","jOsnamoy":"jZOt``snamoy","jOsnarat":"jZOt``snarat","jOsnaratri":"jZOt``snaratri","jZOt``snarater":"jZOt``snarater","jabe":"zabe","jalpaiguri":"jol`paiguRi","jamrul":"jam`rul","janenna":"janen`na","jantam":"jan`tam","jante":"jan`te","janten":"jan`ten","janti":"jan`ti","janto":"jan`to","january":"januarI","je":"ze","jeans":"jin,,s","jedin":"zedin","jehetu":"zehetu","jekhan":"zekhan","jemon":"zemon","jet":"jeT","jholkacche":"jhol`kacche","jholkacchilo":"jhol`kacchilo","jholkanO":"jhol`kanO","jholkani":"jhol`kani","jholmol":"jhol`mol","jholmole":"jhol`mole","jibon":"jIbon","jodi":"zodi","joint":"joyenT","jokhon":"zokhon","jonno":"jonyo","josna":"jZOt``sna","josnamoy":"jZOt``snamoy","josnarat":"jZOt``snarat","josnaratri":"jZOt``snaratri","journalism":"jarrnalijm","journalist":"jarrnalisT","jukti":"zukti","july":"julai","jyatirmay":"jyOtirrmoy","jyatirmoy":"jyOtirrmoy","jyoti":"jyOti","jyotirmoy":"jyOtirrmoy","kOmolmoti":"kOmol`moti","kOnTa":"kOn`Ta","kOnTi":"kOn`Ti","kaktal":"kak`tal","kaktalIyo":"kak`talIyo","kalbOISakhI":"kal`bOISakhI","kalbOIshakhI":"kal`bOIshakhI","kalbOSekhI":"kal`bOSekhI","kalbOshekhI":"kal`bOshekhI","kalbela":"kal`bela","kalbilombe":"kal`bilombe","kalbilombo":"kal`bilombo","kalke":"kal`ke","kalkrome":"kal`krome","kalprobahe":"kal`probahe","kalprobaho":"kal`probaho","kalprobhab":"kal`probhab","kalprovab":"kal`provab","kalpuruSh":"kal`puruSh","kalrat":"kal`rat","kalratri":"kal`ratri","kalratrire":"kal`ratrire","kamla":"kam`la","kamra":"kam`ra","kangkhito":"kaNgkkhito","kankO":"kan`kO","kankaTa":"kan`kaTa","kankhaRa":"kan`khaRa","kartik":"karrttik","kasba":"kosba","katranO":"kat`ranO","katrani":"kat`rani","kb":"kebi","key":"kee","keyboard":"kibOrrD","keypad":"kI-pyaD","khanni":"khan`ni","kharagpur":"khoRgpur","khelenni":"khelen`ni","khetre":"kkhetre","khetro":"kkhetro","khetrobisheSh":"kkhetrobisheSh","khetrofol":"kxetrofol","khoma":"kxoma","khoti":"kkhoti","khotibriddhi":"kkhotibrriddhi","khotibrriddhi":"kkhotibrriddhi","khotikor":"kkhotikor","khulbO":"khul`bO","khulbe":"khul`be","khulben":"khul`ben","khullam":"khul`lam","khulle":"khul`le","khullen":"khul`len","khulli":"khul`li","kilbil":"kil`bil","kilbile":"kil`bile","kilo":"kilO","kingdom":"kingDom","kintam":"kin`tam","kinte":"kin`te","kinten":"kin`ten","kinti":"kin`ti","kipTa":"kip`Ta","kipTamO":"kip`TamO","kipTami":"kip`Tami","kisu":"kichu","kisui":"kichui","kitchen":"kicen","km":"kimi.`","kobji":"kob`ji","kolkarkhana":"kol`karkhana","kolkata":"kol`kata","kolkobja":"kol`kobja","kolkol":"kol`kol","kolkollOl":"kol`kollOl","kolkonTh":"kol`konTh","kollaN":"kolyaN","kollaNpur":"kolyaNpur","kolma":"kol`ma","kolombaj":"kolom`baj","kolombajI":"kolom`bajI","kompokkhe":"kom`pokkhe","konjuspona":"konjus`pona","konkon":"kon`kon","konkonani":"kon`konani","konkone":"kon`kone","konokmoy":"konok`moy","konokmukuT":"konok`mukuT","konokmukuTe":"konok`mukuTe","korenni":"koren`ni","korrtitto":"korrtrritwo","korrtobbo":"korrtobyo","kosrot":"kos`rot","kosrotI":"kos`rotI","kosrote":"kos`rote","kosroter":"kos`roter","koththo":"kothyo","kotokTa":"kotok`Ta","kotokkhani":"kotok`khani","koyekTa":"koyek`Ta","koyekTi":"koyek`Ti","kukkhato":"kukhyato","kulTa":"kul`Ta","kulgOUrob":"kul`gOUrob","kulgOUrobe":"kul`gOUrobe","kulgorima":"kul`gorima","kulgorrbe":"kul`gorrbe","kulgorrbo":"kul`gorrbo","kulguru":"kul`guru","kulkaminI":"kul`kaminI","kulkolonkI":"kul`kolonkI","kulkolonker":"kul`kolonker","kulkolonkinI":"kul`kolonkinI","kulkolonko":"kul`kolonko","kulkonya":"kul`konya","kulkuc":"kul`kuc","kulkucO":"kul`kucO","kulkuca":"kul`kuca","kulkul":"kul`kul","lab":"lyab","lace":"les","lane":"len","language":"lyanguyej","lansdown":"lyansDaun","laptop":"lyap`Top","lassi":"lacchi","launch":"lonc","lawyer":"loiyar","layer":"leyar","layout":"le`auT","lbw":"el`biDobliu","lcd":"elsiDi","lecture":"lekcar","legal":"ligal","lenovo":"lenOvO","letter":"leTar","letterhead":"leTarheD","lg":"elji","library":"laibreri","life":"laif","light":"laiT","line":"lain","linkin":"lin,,kin","linux":"linax","live":"laiv","llb":"el.`el.`bi","lobby":"lobi","local":"lOkal","location":"lOkeSan","lock":"lok","logic":"lojik","logical":"lojikal","logo":"lOgO","loklok":"lok`lok","london":"lonDon","lotion":"lOSan,,","lounge":"launj","lunch":"lanc","luxury":"laxari","mac":"myak","machine":"meSin","macintosh":"myakin`TOsh","macro":"myakrO","maddox":"myaDox","magazine":"myagajin","magistrate":"myajisTreT","maharashtra":"moharaShTr","mahatma":"mhatma","mail":"meil","maldah":"maldoh","mall":"mol","mamla":"mam`la","management":"myanejmenT","manager":"myanejar","managing":"myanejing","mangOUrob":"man`gOUrob","mansommoto":"man`sommoto","mante":"man`te","manten":"man`ten","manti":"man`ti","manto":"man`to","march":"marrc","market":"marrkeT","markin":"marrkin","massenger":"mesenjar","matador":"myaTaDor","maths":"myath,,s","maximize":"myaximaij","maximum":"myaximam","mb":"em`bi","mbbs":"em`bi`bi`es","mechanic":"mekanik","mechanical":"mekanikyal","mechanism":"mekanijm","media":"miDia","medical":"meDikel","medicine":"meDisin","medinipur":"medinIpur","medium":"miDiam","member":"membar","memory":"memOri","mercedes":"marrsiDij","mess":"mes","message":"mesej","messenger":"mesenjar","metric":"meTrik","mexico":"mexikO","micro":"maikrO","microbiology":"maikrObayOloji","microphone":"maikrOfOn","microscope":"maikrOskOp","microsoft":"maikrOsofT","military":"miliTari","mill":"mil","minimize":"minimaij","minimum":"minimam","minister":"minisTar","minus":"mainas","ml":"mili.`","mm":"mimi.`","mobile":"mObail","mohot":"mohot``","money":"mani","mongolbar":"mongol`bar","mongolgIt":"mongol`gIt","mongolgroh":"mongol`groh","mongolgroho":"mongol`groho","mongolia":"mongOlia","mongolkamI":"mongol`kamI","mongolkamona":"mongol`kamona","mongolkarI":"mongol`karI","mongolkariNI":"mongol`kariNI","mongolkor":"mongol`kor","mongolmoy":"mongol`moy","monitor":"moniTor","morgue":"morrg","morning":"morrning","mother":"madar","motherboard":"madarbOrrD","motor":"mOTor","motorolla":"moTOrOla","mou":"mOU","mount":"maunT","mouse":"maus","mouth":"mauth","movie":"mubhi","mozilla":"mOjila","mrigoya":"mrrigoya","mrinmoy":"mrrinmoy","muffler":"maf,,lar","multimedia":"malTimiDia","museum":"miujiam","music":"miujik","mutton":"maTn","my":"mai","myanmar":"mayan`mar","mymensingh":"moymonosing`h","myspace":"maispes","nOnta":"nOn`ta","nakkaTa":"nak`kaTa","nakkan":"nak`kan","nakkhot":"nak`khot","namaskar":"nomoskar","namenni":"namen`ni","nandigram":"nondIgram","napkin":"nyapkin","national":"nyashonal","native":"neTiv","negro":"nigrO","net":"neT","network":"neT`warrk","new":"niu","news":"niuj","newspaper":"niujpepar","newyork":"niuiyorrk","next":"nexT","nicobar":"nikObar","nidankal":"nidan`kal","nidankale":"nidan`kale","night":"naiT","nimokharam":"nimok`haram","nimokharami":"nimok`harami","nobel":"nObel","nobombar":"nobom`bar","nojrana":"noj`rana","nokia":"nOkia","nokri":"nok`ri","nolkUp":"nol`kUp","nonsense":"non,,sens","norokkunDe":"norok`kunDe","norokkunDo":"norok`kunDo","north":"norrth","norton":"norTn","norway":"nor`we","note":"nOT","notebook":"nOTbuk","notepad":"nOTpyaD","notes":"nOT,,s","notification":"nOTifikeSan","nouka":"nOUka","november":"novembor","noyongOcor":"noyon`gOcor","noyonjol":"noyon`jol","noyonkON":"noyon`kON","noyonmoNi":"noyon`moNi","noyonronjon":"noyon`ronjon","noyonsnigdhokor":"noyon`snigdhokor","noyontara":"noyon`tara","noyontaray":"noyon`taray","number":"nambar","numeric":"niumerik","nurse":"narrs","nylon":"nailon","o-+":"o-+","o->":"o->","o...o":"o...o","o0o":"o0o","o=>":"o=>","oShTombar":"oShTom`bar","o_o":"o_o","obyrrtho":"oby`rrtho","october":"okTObor","odolbodol":"odol`bodol","offic":"ofis","office":"ofis","officer":"ofisar","ogganjonito":"oggan`jonito","oggankrrito":"oggan`krrito","oggantimir":"oggan`timir","ogotta":"ogotya","ok":"Oke","okaTTo":"okaTyo","okaTmUrrkho":"okaT`mUrrkho","okalbarrdhokyo":"okal`barrdhokyo","okalborrShoN":"okal`borrShoN","okalbrriShTi":"okal`brriShTi","okalbrriddho":"okal`brriddho","okollaN":"okolyaN","okorrtobbo":"okorrtobyo","okoththo":"okothyo","olokmegh":"olok`megh","olympic":"olimpik","omlanmukh":"omlan`mukh","omlanmukhe":"omlan`mukhe","oncolprobhab":"oncol`probhab","oncolprovab":"oncol`provab","onekTa":"onek`Ta","onkontuli":"onkon`tuli","onkontulika":"onkon`tulika","onolborrShI":"onol`borrShI","onolborrShoN":"onol`borrShoN","ononna":"ononya","ononno":"ononyo","onudbayI":"onudwayI","onudbeg":"onudweg","onudbigno":"onudwigno","onujjol":"onujjwol","open":"Open","openoffice":"Open`ofis","operating":"opareTing","operation":"opareSan","opomangrostho":"opoman`grostho","opomanjonok":"opoman`jonok","opomanjonokvabe":"opoman`jonokvabe","opomankor":"opoman`kor","optical":"opTikal","option":"op`shon","options":"op`shon,,s","optionti":"op`shon`Ti","orange":"orenj","original":"orijinal","orkut":"orrkuT","orkutbaj":"orrkuTbaj","orkuting":"orrkuTing","orrthat":"orrthat``","os":"Oes","osabdhan":"osab`dhan","osabdhanI":"osab`dhanI","osabdhane":"osab`dhane","osabdhanota":"osab`dhanota","osonkho":"osongkhyo","ostacolgamI":"ostacol`gamI","ostacolgoto":"ostacol`goto","otopor":"ot::por","ounce":"auns","out":"auT","outbox":"auTbox","outline":"auTlain","over":"Obhar","overhead":"OvarheD","ovyasmoto":"ovyas`moto","oxford":"oxfOrrD","oxygen":"oxijen","oyoncolon":"oyon`colon","oyonkal":"oyon`kal","pOkhraj":"pOkh`raj","paShaNmoy":"paShaN`moy","pack":"pyak","paediatric":"peDiaTrik","paediatrics":"peDiaTriks","page":"peij","paglI":"pag`lI","pagla":"pag`la","paglamO":"pag`lamO","paglami":"pag`lami","paint":"peinT","painting":"peinTing","palTa":"pal`Ta","palTanO":"pal`TanO","palTay":"pal`Tay","palTe":"pal`Te","palTi":"pal`Ti","palTiye":"pal`Tiye","palki":"pal`ki","palki-behara":"pal`ki-behara","palmtop":"pamTp","palokmata":"palok`mata","palokmatar":"palok`matar","palta":"palTa","pancayet":"poncayet","panel":"pyanel","panroto":"pan`roto","pant":"pyanT","panty":"pyanTi","pappUNyo":"pap`pUNyo","pargana":"porgoNa","park":"parrk","parker":"parrkar","partition":"parrTiSon","party":"parrTi","patent":"peTenT","pathology":"pyatholoji","patrika":"potrika","pause":"poj","pc":"pisi","pencil":"pensil","pentagon":"penTagon","perfume":"parfium","petro":"peTrO","petrol":"peTrOl","pha^ktal":"pha^k`tal","pharmacology":"farrmakOloji","pharmacy":"farrmesi","phatna":"phat`na","phelbe":"phel`be","phelben":"phel`ben","phelbi":"phel`bi","phelbo":"phel`bo","phellam":"phel`lam","phelle":"phel`le","phellen":"phel`len","phelleo":"phel`leo","phelli":"phel`li","phello":"phel`lo","phinki":"phin`ki","phirenni":"phiren`ni","phitna":"phit`na","phone":"fOn","phonetic":"phoneTik","photo":"phTO","photocopy":"fTOkpi","photoshop":"fTOshop","phulbabu":"phul`babu","phulbabura":"phul`babura","phulbagan":"phul`bagan","phulkopi":"phul`kopi","phuslanO":"phus`lanO","phusle":"phus`le","phusliye":"phus`liye","physics":"fijik,,s","picnic":"piknik","picture":"pikcar","piracy":"pairesi","pirate":"paireT","place":"ples","plane":"plen","plate":"pleT","play":"ple","player":"plear","plug":"plag","plus":"plas","poRenni":"poRen`ni","poScimbongo":"poScim`bongo","point":"poyenT","police":"puliS","political":"poliTikal","politics":"poliTix","poncombar":"poncom`bar","porjonto":"porrzonto","poroborti":"poroborrtI","port":"pOrrT","portable":"pOrrTeb`l","portugal":"porrtugal","poshcimbangla":"poshcim`bangla","poshcimbong":"poshcim`bongo","poshcimbongo":"poshcim`bongo","post":"pOsT","postmortem":"pOsTmorrTem","postpaid":"pOsTpeD","potter":"poTar","pound":"paunD","power":"paOyar","powerpoint":"paOyarpoyenT","pradesh":"prodeS","pratiti":"protIti","pregnancy":"preg`nyansi","pregnant":"preg`nyanT","prepaid":"pripeD","presentation":"prejenTeSan","president":"presiDenT","press":"pres","preview":"priviu","prime":"praim","print":"prinT","printer":"prinTar","prize":"praij","processor":"prosesor","product":"prODakT","production":"prODakshn","professional":"prOfes`nal","professor":"prOfesor","profile":"prOfail","program":"prOgram","programme":"prOgram","programming":"prOgraming","progress":"prOgres","project":"prOjekT","projector":"prOjekTor","prokaSman":"prokaS`man","prokashman":"prokash`man","properties":"proparrTij","property":"proparrTi","prothombar":"prothom`bar","prottasha":"protyasha","prottutponnomoti":"protyut``ponnomoti","proyOjonmafik":"proyOjon`mafik","proyOjonmaphik":"proyOjon`maphik","proyOjonmoto":"proyOjon`moto","proyojon":"proyOjon","publish":"pab`liS","publisher":"pab`liSar","pulse":"pal,,s","rObbar":"rOb`bar","rOgmukti":"rOg`mukti","rOgmukto":"rOg`mukto","race":"res","racing":"resing","rack":"ryak","racket":"ryakeT","radio":"reDiO","ragging":"ryaging","rail":"rel","railline":"rel`lain","railway":"rel`we","railways":"rel`wej","rajpat":"rajpaT","rakhenni":"rakhen`ni","rape":"rep","rashtrapati":"raShTrpoti","rastrapati":"raShTrpoti","reader":"riDar","recent":"risenT","reception":"risepSan","receptionist":"risepSanisT","recipe":"resipi","recycle":"risaikel","referee":"refaree","refresh":"rifreS","register":"rejisTar","registration":"rejisTreSan","relgaRi":"rel`gaRi","reliance":"rilayens","rellain":"rel`lain","relpoth":"rel`poth","relpothe":"rel`pothe","relpother":"rel`pother","remote":"rimOT","remove":"rimuv","repair":"ripeyar","replace":"riples","resize":"risaij","resolution":"rejOliuSan","restaurant":"resTurenT","rhombus":"rombos","right":"raiT","rights":"raiT,,s","ringtone":"ringTOn","robot":"rOboT","rodon":"rOdon","rong":"roNg","ronger":"roNger","route":"ruT","row":"rO","rriNgrahI":"rriN`grahI","rriNgrohIta":"rriN`grohIta","rriNgrohoN":"rriN`grohoN","rriNgrostho":"rriN`grostho","rriNmOcon":"rriN`mOcon","rriNmukti":"rriN`mukti","rriNmukto":"rriN`mukto","rubber":"rabar","rugby":"ragbi","russia":"raSia","sIlmOhor":"sIl`mOhor","sOmbar":"sOm`bar","sabdhan":"sab`dhan","sabdhanI":"sab`dhanI","sabdhanota":"sab`dhanota","saint":"senT","saltlake":"solTlek","samla":"sam`la","samlan":"sam`lan","samlanO":"sam`lanO","samlao":"sam`lao","samna":"sam`na","samna-samni":"sam`na-sam`ni","samnasamni":"sam`nasam`ni","samne":"sam`ne","samni":"sam`ni","samsung":"syamsaNg","sanitary":"syaniTari","saraswati":"soroswtI","satej":"sotej","sauce":"sos","saudi":"sOUdi","save":"sev","scanner":"skyanar","scholar":"skolar","school":"skul","science":"sayens","scooter":"skuTar","scotch":"skoc","scotland":"skoTlyanD","scrap":"skryap","screen":"skreen","scroll":"skrol","scrollbar":"skrol`bar","sealda":"Sialda","sealdah":"Sialdoh","search":"sarrc","sekhetre":"sekkhetre","select":"silekT","semi-final":"semi-fainal","september":"sepTembor","serial":"sirial","series":"sirij","service":"sarrvis","services":"sarrvises","session":"seSan","set":"seT","setting":"seTing","settings":"seTings,,","sexy":"sexi","shOnni":"shOn`ni","shampoo":"shyampu","shanghai":"sang`hai","shapla":"shap`la","share":"sheyar","shift":"shifT","shirt":"sharrT","shobdaho":"shob`daho","shobdahok":"shob`dahok","shobdahon":"shob`dahon","shobdeho":"shob`deho","shock":"Sk","shocker":"Skar","shoe":"Su","shopping":"Soping","shortcut":"SorrTkaT","show":"SO","shunno":"shunyo","shunnota":"shunyota","shuntam":"shun`tam","shunte":"shun`te","shunten":"shun`ten","shunti":"shun`ti","siemens":"simens","sign":"sain","signature":"sig`necar","siliguri":"SiliguRi","simanto":"sImant","singapore":"singapur","singh":"sing`h","sir":"syar","site":"saiT","size":"saij","skirt":"skarrT","slide":"slaiD","small":"smol","smart":"smarrT","sms":"es`em`es","sobji":"sob`ji","sobkhetre":"sobkxetre","sobkhetro":"sobkxetro","soft":"sofT","software":"sofT`OyZar","soldier":"sOljar","somadhanTi":"somadhan`Ti","somak":"sOmok","sommanjonok":"somman`jonok","sommankor":"somman`kor","somrat":"somraT","sonali":"sOnali","sonar":"sOnar","sondha":"sondhya","sondhamaloti":"sondhyamaloti","sony":"soni","soptombar":"soptom`bar","sot":"sot``","sotti":"sotyi","sotto":"sotyo","sound":"saunD","source":"sOrrs","south":"sauth","space":"spes","speaker":"spikar","spider":"spaiDar","sports":"spOrrTs","spy":"spai","spycam":"spaikyam","spyware":"spaiOyZar","square":"skOyar","stamp":"sTyamp","stand":"sTyanD","standard":"sTZanDarrD","star":"sTar","start":"sTarrT","states":"sTeT,,s","status":"sTyaTas","steam":"sTim","steering":"sTiaring","sthankalpatro":"sthan`kal`patro","stick":"sTik","stock":"sTk","stool":"sTul","street":"sTriT","string":"sTring","stupid":"sTupiD","style":"sTail","subject":"sab`jekT","sudoku":"suDOku","suitcase":"suTkes","suite":"sZuT","superman":"suparmyan","support":"sapOrrT","surf":"sarrf","surgery":"sarrjari","sweater":"sOyeTar","sweety":"suiTi","swiss":"suis","switch":"suic","sydney":"siDni","syria":"siria","system":"sisTem","tOmra":"tOm`ra","tOmrai":"tOm`rai","tOmrao":"tOm`rao","tOmratO":"tOm`ratO","tab":"Tyab","tabla":"tob`la","table":"Tebil","tajmahal":"tajmohol","talgach":"tal`gach","talk":"Tk","talkana":"tal`kana","talmafik":"tal`mafik","talmaphik":"tal`maphik","talmoto":"tal`moto","talpata":"tal`pata","talpatar":"tal`patar","talpatay":"tal`patay","talpotre":"tal`potre","talpotrer":"tal`potrer","talpotro":"tal`potro","tank":"Tyank","task":"Task","taskbar":"Taskbar","tata":"TaTa","tax":"Tyax","taxi":"Tyaxi","team":"Tim","tech":"Tek","technician":"TekniSian","technology":"TeknOlji","techpointer":"TekpoyenTar","telephone":"TeliphOn","telescope":"TeliskOp","teletalk":"TeliTk","television":"TeliviSan","temni":"tem`ni","temnibhabe":"tem`nibhabe","temnikore":"tem`nikore","temnivabe":"tem`nivabe","temporary":"TempOrari","tennis":"Tenis","testimonial":"TesTimOniyal","text":"TexT","textbox":"TexTbox","textile":"TexTail","textmate":"TexT`meT","tft":"TiefTi","thakenni":"thaken`ni","thaklam":"thak`lam","thakle":"thak`le","thaklo":"thak`lo","thaktam":"thak`tam","thakte":"thak`te","thakten":"thak`ten","thakti":"thak`ti","thakur":"Thakur","theater":"thiyeTar","threat":"threT","tilottoma":"tilOttoma","time":"Taim","times":"Taim,,s","tinTa":"tin`Ta","tinTaka":"tin`Taka","tinTane":"tin`Tane","tinTanei":"tin`Tanei","tinTi":"tin`Ti","tingun":"tin`gun","tinjon":"tin`jon","tinjona":"tin`jona","tinkal":"tin`kal","tinrokom":"tin`rokom","tintin":"Tin`Tin","titanic":"TaiTanik","tobla":"tob`la","tohfa":"tOhfa","toirI":"tOIrI","tokhonkar":"tokhon`kar","toklif":"tok`lif","tokliph":"tok`liph","tokma":"tok`ma","toktok":"tok`tok","toktoke":"tok`toke","tokyo":"TOkiyO","tollygunge":"Taligonj","tolpeT":"tol`peT","tomato":"TomeTO","tonic":"Tnik","tool":"Tool","toolbar":"Tul`bar","tools":"Tuls","torolbuddhi":"torol`buddhi","torolmoti":"torol`moti","torolprokrriti":"torol`prokrriti","torrent":"TorenT","total":"TOTal","touchpad":"TacpyaD","touchscreen":"TacskrIn","tourism":"Tyurij,,m","tourist":"TyurisT","tower":"TaoYar","town":"Taun","toyota":"ToyOTa","tractor":"TryakTor","trademark":"TreDmarrk","traffic":"Trafik","train":"Tren","trapezium":"Trapijiam","tray":"Tre","trouser":"Traujar","truck":"Trak","tsunami":"sunami","tube":"Tiub","tubelight":"Tiub`laiT","tv":"Tivi","twitter":"TuiTar","type":"Taip","typing":"Taiping","tyre":"Tayar","uRonconDI":"uRon`conDI","uShno":"uShNo","uThenni":"uThen`ni","uae":"iuei","udbayI":"udwayI","udbek":"udwek","udbigno":"udwigno","uddOg":"udyOg","ujjol":"ujjwol","ulTO":"ul`TO","ulTOpoth":"ul`TOpoth","ulTOroth":"ul`TOroth","ulTa":"ul`Ta","ulTanO":"ul`TanO","ulTapalTa":"ul`Tapal`Ta","ulTapiTh":"ul`TapiTh","ulTapiThe":"ul`TapiThe","ulTaroth":"ul`Taroth","ulTarothe":"ul`Tarothe","ulTe":"ul`Te","under":"anDar","underpant":"anDarpyanT","unibijoy":"iunibijoy","unicode":"iunikOD","uninstall":"an`insTl","union":"iuniyon","unit":"iuniT","united":"iunaiTeD","university":"iunivarrsiTi","update":"apDeT","uponyaskar":"uponyas`kar","uponyaslekhok":"uponyas`lekhok","uponyasrocoyita":"uponyas`rocoyita","ups":"iupies","urine":"iurin","usb":"iuesbi","user":"iujar","utkoT":"ut``koT","utrai":"ut`rai","utralO":"ut`ralO","utralam":"ut`ralam","utralen":"ut`ralen","utrali":"ut`rali","utranO":"ut`ranO","utse":"ut``se","utser":"ut``ser","utso":"ut``so","v.v":"v.v","valobastam":"valobas`tam","valobaste":"valobas`te","valobasten":"valobas`ten","valobasti":"valobas`ti","valobasto":"valobas`to","vasha":"vaSha","version":"varrson","video":"viDio","view":"viu","violin":"vayOlin","virtual":"varrcuyal","vodafone":"vODafOn","volume":"volium","wait":"weT","wallpaper":"wal`pepar","warming":"warrming","warning":"warrning","webcam":"Oyebkyam","webmaster":"webmasTar","webpage":"Oyebpej","website":"websaiT","weight":"weT","wellington":"welingTon","west":"wesT","wheel":"huil","whisky":"huiski","wifi":"waifai","wiki":"uiki","wikipedia":"uikipeDia","winamp":"uinaZmp","window":"uinDO","windows":"uinDOj","windscreen":"uinDskrIn","wine":"wain","wipro":"uiprO","wireless":"warles","with":"uith","word":"OarrD","wordpad":"OarrDpyaD","wordpress":"warrDpres","world":"warrlD","wow":"waw","writer":"raiTar","xD":"xD","xerox":"jerox","yard":"yarrD","year":"iyar","youtube":"iuTiub","zOgandar":"zOgan`dar","zOgandarI":"zOgan`darI","zanni":"zan`ni","zemni":"zem`ni","zemnibhabe":"zem`nibhabe","zemnikore":"zem`nikore","zemnivabe":"zem`nivabe","zokhonkar":"zokhon`kar","zokhontokhon":"zokhon`tokhon"};
+  const P = new Map(); let ML = 0;
+  for (const p of G.p) { P.set(p.f, p); if (p.f.length > ML) ML = p.f.length; }
+  const lc = c => c.toLowerCase();
+  const isV = c => G.v.includes(lc(c)), isC = c => G.c.includes(lc(c)), isN = c => G.n.includes(c);
+  const isP = c => !(isV(c) || isC(c));
+  const fix = s => [...s].map(c => (c === 'A' || G.cs.includes(lc(c))) ? c : lc(c)).join('');
+  P.set('A', {f: 'A', r: 'আ'}); // Windows Avro: Shift+A always gives আ
+  P.set('oZ', {f: 'oZ', r: 'অ্য', x: [{r: '্য', m: [['p', 'consonant', '']]}]});
+  function core(input) {
+    const f = fix(input), n = f.length; let out = '';
+    for (let cur = 0; cur < n; cur++) {
+      let matched = false;
+      for (let L = ML; L > 0 && !matched; L--) {
+        const end = cur + L; if (end > n) continue;
+        const p = P.get(f.substr(cur, L)); if (!p) continue;
+        for (const rule of (p.x || [])) {
+          let ok = true;
+          for (const [t, sc0, val] of rule.m) {
+            const neg = sc0[0] === '!', sc = neg ? sc0.slice(1) : sc0, suf = t === 's';
+            const chk = suf ? end : cur - 1; let r;
+            if (sc === 'punctuation') r = (chk < 0 && !suf) || (chk >= n && suf) || (chk >= 0 && chk < n && isP(f[chk]));
+            else if (sc === 'vowel') r = chk >= 0 && chk < n && isV(f[chk]);
+            else if (sc === 'consonant') r = chk >= 0 && chk < n && isC(f[chk]);
+            else if (sc === 'number') r = chk >= 0 && chk < n && isN(f[chk]);
+            else if (sc === 'exact') { const s = suf ? end : cur - val.length, e = suf ? end + val.length : cur; r = s >= 0 && e < n && f.substring(s, e) === val; }
+            else r = true;
+            if (r === neg) { ok = false; break; }
+          }
+          if (ok) { out += rule.r; matched = true; break; }
+        }
+        if (!matched) out += p.r;
+        matched = true; cur = end - 1;
+      }
+      if (!matched) out += f[cur];
+    }
+    return out;
+  }
+  function word(w) {
+    if (!w) return '';
+    if (Object.prototype.hasOwnProperty.call(AC, w)) { const c = AC[w]; if (c === w) return w; w = c; }
+    return core(w);
+  }
+  const parse = text => text.split(/(\s+)/).map(p => /^\s*$/.test(p) ? p : word(p)).join('');
+  return { parse, word, core };
+})();
+if (typeof module !== 'undefined') module.exports = AvroPhonetic;
+
+</script>
+<script>
+{
+const LESSONS = [{"id": "l1", "t": "স্বরবর্ণ", "d": "শব্দের শুরুতে বা অন্য স্বরের পরে স্বরবর্ণ পূর্ণ রূপে আসে।", "rules": [["o", "অ"], ["a", "আ"], ["i", "ই"], ["I", "ঈ"], ["u", "উ"], ["U", "ঊ"], ["rri", "ঋ"], ["e", "এ"], ["OI", "ঐ"], ["O", "ও"], ["OU", "ঔ"]], "ex": [["অ", "o"], ["আম", "am"], ["ইট", "iT"], ["ঈদ", "Id"], ["উট", "uT"], ["ঊষা", "USha"], ["ঋণ", "rriN"], ["এক", "ek"], ["ঐ", "OI"], ["ওল", "Ol"], ["ঔষধ", "OUShodh"]]}, {"id": "l2", "t": "কার", "d": "ব্যঞ্জনের পরে একই কি লিখলে কার হয়। o লিখলে কিছু যোগ হয় না (অ-কার নেই)।", "rules": [["ka", "কা"], ["ki", "কি"], ["kI", "কী"], ["ku", "কু"], ["kU", "কূ"], ["krri", "কৃ"], ["ke", "কে"], ["kOI", "কৈ"], ["kO", "কো"], ["kOU", "কৌ"], ["ko", "ক"]], "ex": [["মা", "ma"], ["দিন", "din"], ["নীল", "nIl"], ["গুরু", "guru"], ["দূর", "dUr"], ["কৃষক", "krriShok"], ["দেশ", "desh"], ["বৈশাখ", "bOIshakh"], ["কোথায়", "kOthay"], ["মৌমাছি", "mOUmachi"]]}, {"id": "l3", "t": "ক-বর্গ ও চ-বর্গ", "d": "h যোগ করলে মহাপ্রাণ: k→ক, kh→খ। ঙ = Ng, ঞ = NG।", "rules": [["k", "ক"], ["kh", "খ"], ["g", "গ"], ["gh", "ঘ"], ["Ng", "ঙ"], ["c", "চ"], ["ch", "ছ"], ["j", "জ"], ["jh", "ঝ"], ["NG", "ঞ"]], "ex": [["কলম", "kolom"], ["খাতা", "khata"], ["গান", "gan"], ["ঘর", "ghor"], ["চাল", "cal"], ["ছবি", "chobi"], ["জল", "jol"], ["ঝড়", "jhoR"], ["বাঙালি", "baNgali"]]}, {"id": "l4", "t": "ট-বর্গ ও ত-বর্গ", "d": "বড় হাতের T D N = ট ড ণ; ছোট হাতের t d n = ত দ ন।", "rules": [["T", "ট"], ["Th", "ঠ"], ["D", "ড"], ["Dh", "ঢ"], ["N", "ণ"], ["t", "ত"], ["th", "থ"], ["d", "দ"], ["dh", "ধ"], ["n", "ন"]], "ex": [["টাকা", "Taka"], ["ঠিক", "Thik"], ["ডাক", "Dak"], ["ঢাকা", "Dhaka"], ["কারণ", "karoN"], ["তাল", "tal"], ["থালা", "thala"], ["দাদা", "dada"], ["ধান", "dhan"], ["নদী", "nodI"]]}, {"id": "l5", "t": "বাকি ব্যঞ্জন", "d": "ফ = ph বা f, ভ = bh বা v, য = z, য় = y, শ = sh বা S, ষ = Sh, ড় = R, ঢ় = Rh।", "rules": [["p", "প"], ["ph / f", "ফ"], ["b", "ব"], ["bh / v", "ভ"], ["m", "ম"], ["z", "য"], ["r", "র"], ["l", "ল"], ["sh / S", "শ"], ["Sh", "ষ"], ["s", "স"], ["h", "হ"], ["R", "ড়"], ["Rh", "ঢ়"], ["y (স্বরের পরে)", "য়"]], "ex": [["পাখি", "pakhi"], ["ফুল", "ful"], ["বাবা", "baba"], ["ভাত", "bhat"], ["মাছ", "mach"], ["যত", "zoto"], ["রাত", "rat"], ["লাল", "lal"], ["শাপলা", "shapla"], ["সাপ", "sap"], ["হাত", "hat"], ["বড়", "boRo"], ["আষাঢ়", "aShaRh"], ["নয়ন", "noyon"]]}, {"id": "l6", "t": "যুক্তবর্ণ", "d": "দুটি ব্যঞ্জন পাশাপাশি লিখলেই যুক্তবর্ণ। ক্ষ = kkh, জ্ঞ = gg।", "rules": [["kkh", "ক্ষ"], ["gg", "জ্ঞ"], ["kt", "ক্ত"], ["nd", "ন্দ"], ["nt", "ন্ত"], ["Ngk", "ঙ্ক"], ["sth", "স্থ"], ["ShT", "ষ্ট"], ["cch", "চ্ছ"], ["ddh", "দ্ধ"], ["mb", "ম্ব"], ["ll", "ল্ল"]], "ex": [["শিক্ষা", "shikkha"], ["বিজ্ঞান", "biggan"], ["রক্ত", "rokto"], ["সুন্দর", "sundor"], ["শান্ত", "shanto"], ["অঙ্ক", "oNgko"], ["স্থান", "sthan"], ["কষ্ট", "koShTo"], ["ইচ্ছা", "iccha"], ["যুদ্ধ", "zuddho"], ["আম্বর", "ambor"], ["উল্লাস", "ullas"]]}, {"id": "l7", "t": "ফলা ও রেফ", "d": "য-ফলা y বা Z, ব-ফলা w, র-ফলা r (ব্যঞ্জনের পরে), রেফ rr, ঋ-কার rri।", "rules": [["y / Z", "্য (য-ফলা)"], ["w", "্ব (ব-ফলা)"], ["r", "্র (র-ফলা)"], ["rr", "র্ (রেফ)"], ["rri", "ৃ (ঋ-কার)"], ["m", "্ম (ম-ফলা)"]], "ex": [["বিদ্যা", "bidya"], ["ব্যাকরণ", "byakoroN"], ["স্বাধীন", "swadhIn"], ["প্রেম", "prem"], ["গ্রাম", "gram"], ["ধর্ম", "dhorrmo"], ["কর্ম", "korrmo"], ["সূর্য", "sUrrzo"], ["কৃষি", "krriShi"], ["পদ্ম", "podmo"]]}, {"id": "l8", "t": "চিহ্ন ও সংখ্যা", "d": "ং = ng, ঁ = ^, ঃ = :, ৎ = t``, হসন্ত = ,, , দাঁড়ি = . , টাকা = $ , সংখ্যা নিজেই বাংলা হয়।", "rules": [["ng", "ং"], ["^", "ঁ"], [":", "ঃ"], ["t``", "ৎ"], [",,", "্‌ (হসন্ত)"], [".", "।"], ["$", "৳"], ["1 2 3", "১ ২ ৩"], ["`", "ভাঙন (k`h = কহ)"]], "ex": [["বাংলা", "bangla"], ["সংবাদ", "songbad"], ["চাঁদ", "ca^d"], ["দুঃখ", "du:kho"], ["হঠাৎ", "hoThat``"], ["আমি।", "ami."], ["৫০০৳", "500$"], ["২০২৬", "2026"], ["কহ", "k`h"]]}, {"id": "l9", "t": "অটো-কারেক্ট", "d": "অভ্রর অটো-কারেক্ট চালু থাকলে (ডিফল্ট চালু) কিছু প্রচলিত ভুল বানান নিজেই ঠিক হয়।", "rules": [["jabe", "যাবে"], ["jodi", "যদি"], ["kisu", "কিছু"], ["jonno", "জন্য"], ["khetro", "ক্ষেত্র"], ["korrtobbo", "কর্তব্য"], ["facebook", "ফেইসবুক"], ["OK", "ওকে"]], "ex": [["যাবে", "jabe"], ["যদি", "jodi"], ["কিছু", "kisu"], ["জন্য", "jonno"], ["ক্ষেত্র", "khetro"], ["কর্তব্য", "korrtobbo"], ["ফেইসবুক", "facebook"]]}, {"id": "l10", "t": "বাক্য অনুশীলন", "d": "পুরো বাক্য লিখুন। স্পেস দিয়ে শব্দ আলাদা করুন।", "rules": [], "ex": [["আমার সোনার বাংলা", "amar sOnar bangla"], ["তুমি কেমন আছ?", "tumi kemon acho?"], ["আজ আকাশ মেঘলা।", "aj akash meghla."], ["বাংলাদেশ আমার দেশ।", "bangladesh amar desh."], ["শিক্ষাই জাতির মেরুদণ্ড।", "shikkhai jatir merudoNDo."], ["আমি প্রতিদিন বই পড়ি।", "ami protidin boi poRi."]]}];
+const PASSAGES = [["আমার সোনার বাংলা, আমি তোমায় ভালোবাসি।", "amar sOnar bangla, ami tOmay bhalObasi."], ["আমাদের দেশের নাম বাংলাদেশ।", "amader desher nam bangladesh."], ["পড়াশোনা মনোযোগ দিয়ে করতে হয়।", "poRashOna monOzOg diye korte hoy."], ["সময় কারো জন্য অপেক্ষা করে না।", "somoy karO jonno opekkha kore na."], ["পরিশ্রম সৌভাগ্যের প্রসূতি।", "porishrom sOUbhagyer prosUti."], ["বই মানুষের সবচেয়ে ভালো বন্ধু।", "boi manuSher sobceye bhalO bondhu."], ["আমি প্রতিদিন সকালে ব্যায়াম করি।", "ami protidin sokale byayam kori."]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N = s => s.normalize('NFD');
+const BN = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const store = {get(k, d){ try { const v = localStorage.getItem('avro-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v){ try { localStorage.setItem('avro-' + k, JSON.stringify(v)); } catch (e) {} }};
+let done = store.get('done', {});
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1600); }
+
+// keyboard
+const ROWS = [['`1234567890-=', '~!@#$%^&*()_+', 'r1'], ['qwertyuiop[]\\', 'QWERTYUIOP{}|', 'r2'], ["asdfghjkl;'", 'ASDFGHJKL:"', 'r3'], ['zxcvbnm,./', 'ZXCVBNM<>?', 'r4']];
+const SHIFT = {}; for (const [n, s] of ROWS) for (let i = 0; i < n.length; i++) SHIFT[s[i]] = n[i];
+const one = ch => { const v = AvroPhonetic.core(ch); return v === ch ? '' : v; };
+function drawKb(){
+  let h = '';
+  for (const [n, s, cls] of ROWS) {
+    h += '<div class="row ' + cls + '">' + (cls === 'r3' || cls === 'r4' ? '<div class="k sp"></div>' : '');
+    for (let i = 0; i < n.length; i++) {
+      const a = one(n[i]), b = one(s[i]);
+      h += '<div class="k" data-k="' + esc(n[i]) + '"><span class="l">' + esc(n[i].toUpperCase()) + '</span>' + (b && b !== a ? '<span class="s">' + esc(b) + '</span>' : '') + '<span class="n">' + esc(a) + '</span></div>';
+    }
+    h += (cls === 'r3' || cls === 'r4' ? '<div class="k sp"></div>' : '') + '</div>';
+  }
+  $('kb').innerHTML = h;
+}
+const keyEl = ch => document.querySelector('.k[data-k="' + CSS.escape(SHIFT[ch] || ch.toLowerCase()) + '"]');
+function flash(ch){ const el = keyEl(ch); if (el) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 160); } }
+function hintKeys(str){ document.querySelectorAll('.k.hint').forEach(k => k.classList.remove('hint')); for (const ch of str) { const el = keyEl(ch); if (el) el.classList.add('hint'); } }
+
+// lessons
+let L = 0, E = 0;
+function lessonDone(i){ return (done[LESSONS[i].id] || []).length; }
+function drawNav(){
+  $('lessonLinks').innerHTML = LESSONS.map((l, i) => {
+    const d = lessonDone(i), t = l.ex.length;
+    return '<a href="#' + l.id + '" data-v="' + l.id + '" class="' + (d >= t ? 'done' : '') + '"><span>' + BN(i + 1) + '. ' + esc(l.t) + '</span><small>' + (d >= t ? '✓' : BN(d) + '/' + BN(t)) + '</small></a>';
+  }).join('');
+  const all = LESSONS.reduce((a, l) => a + l.ex.length, 0), got = LESSONS.reduce((a, l, i) => a + lessonDone(i), 0);
+  $('totalBar').style.width = (100 * got / all) + '%';
+  markNav();
+}
+function markNav(){ const v = location.hash.slice(1) || LESSONS[0].id; document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v)); }
+function showLesson(i){
+  L = i; const l = LESSONS[i];
+  $('lTitle').textContent = 'পাঠ ' + BN(i + 1) + ': ' + l.t;
+  $('lDesc').textContent = l.d;
+  $('lRules').innerHTML = l.rules.map(([k, v]) => '<div class="rule"><code>' + esc(k) + '</code><b>' + esc(v) + '</b></div>').join('');
+  const solved = done[l.id] || [];
+  E = l.ex.findIndex((_, j) => !solved.includes(j)); if (E < 0) E = 0;
+  showEx();
+}
+function showEx(){
+  const l = LESSONS[L], solved = done[l.id] || [];
+  $('dots').innerHTML = l.ex.map((_, j) => '<i class="' + (solved.includes(j) ? 'ok ' : '') + (j === E ? 'cur' : '') + '"></i>').join('');
+  $('target').textContent = l.ex[E][0];
+  $('drill').value = ''; $('drill').className = 'rom'; $('live').textContent = ''; $('status').textContent = ''; $('status').className = 'status';
+  $('nextLesson').hidden = !(solved.length >= l.ex.length && L < LESSONS.length - 1);
+  hintKeys('');
+  $('drill').focus({preventScroll: true});
+}
+function check(){
+  const l = LESSONS[L], v = $('drill').value, out = AvroPhonetic.parse(v);
+  $('live').textContent = out;
+  if (!v) { $('drill').className = 'rom'; return; }
+  const want = N(l.ex[E][0]), got = N(out);
+  if (got === want) {
+    $('drill').className = 'rom good'; $('status').className = 'status good'; $('status').textContent = '✓ সঠিক!';
+    const s = done[l.id] || (done[l.id] = []); if (!s.includes(E)) s.push(E); store.set('done', done); drawNav();
+    setTimeout(() => {
+      if ($('drill').value !== v) return;
+      const next = l.ex.findIndex((_, j) => j > E && !s.includes(j));
+      const any = next >= 0 ? next : l.ex.findIndex((_, j) => !s.includes(j));
+      if (any >= 0) { E = any; showEx(); }
+      else { $('status').textContent = '🎉 পাঠ শেষ! সব শব্দ ঠিক হয়েছে।'; $('nextLesson').hidden = L >= LESSONS.length - 1; }
+    }, 650);
+  } else {
+    $('drill').className = want.startsWith(got) ? 'rom' : 'rom bad';
+    $('status').className = 'status hint'; $('status').textContent = want.startsWith(got) ? 'চালিয়ে যান…' : 'মিলছে না — আবার দেখুন';
+  }
+}
+$('drill').addEventListener('input', check);
+$('drill').addEventListener('keydown', e => { if (e.key.length === 1) flash(e.key); if (e.key === 'Enter') $('skipBtn').click(); });
+$('hintBtn').addEventListener('click', () => { const a = LESSONS[L].ex[E][1]; $('status').className = 'status hint'; $('status').innerHTML = 'টাইপ করুন: <code>' + esc(a) + '</code>'; hintKeys(a); $('drill').focus(); });
+$('skipBtn').addEventListener('click', () => { E = (E + 1) % LESSONS[L].ex.length; showEx(); });
+$('nextLesson').addEventListener('click', () => { location.hash = LESSONS[L + 1].id; });
+
+// cheat sheet (all values computed by the engine)
+const C = w => w === 'y' ? AvroPhonetic.core('ay').slice(1) : AvroPhonetic.core(w);
+const VW = ['o','a','i','I','u','U','rri','e','OI','O','OU'];
+$('cVowel').innerHTML = VW.map(k => '<tr><td><code>' + k + '</code></td><td class="bn">' + esc(C(k)) + '</td><td class="bn">' + (k === 'o' ? '—' : esc(C('k' + k).slice(1))) + '</td></tr>').join('');
+const CN = ['k','kh','g','gh','Ng','c','ch','j','jh','NG','T','Th','D','Dh','N','t','th','d','dh','n','p','ph','f','b','bh','v','m','z','r','l','sh','S','Sh','s','h','R','Rh','y'];
+let rows = ''; for (let i = 0; i < CN.length; i += 2) rows += '<tr><td><code>' + CN[i] + '</code></td><td class="bn">' + esc(C(CN[i])) + '</td><td>' + (CN[i + 1] ? '<code>' + CN[i + 1] + '</code>' : '') + '</td><td class="bn">' + (CN[i + 1] ? esc(C(CN[i + 1])) : '') + '</td></tr>';
+$('cCons').innerHTML = rows;
+const CJ = ['kkh','gg','kt','kk','kSh','Ngk','Ngg','cc','cch','jj','nd','ndh','nt','nth','sth','sT','ShT','ShTh','ddh','dd','tt','pt','mp','mb','ll','hm','kr','pr','gr','tr','dr','br','sw','dw','tw','jw'];
+rows = ''; for (let i = 0; i < CJ.length; i += 2) rows += '<tr><td><code>' + CJ[i] + '</code></td><td class="bn">' + esc(C(CJ[i])) + '</td><td><code>' + CJ[i + 1] + '</code></td><td class="bn">' + esc(C(CJ[i + 1])) + '</td></tr>';
+$('cConj').innerHTML = rows;
+const SY = [['y / Z','য-ফলা','bidya'],['w','ব-ফলা','swadhIn'],['r','র-ফলা','prem'],['rr','রেফ','dhorrmo'],['rri','ঋ-কার','krriShok'],['ng','ং','bangla'],['^','ঁ','ca^d'],[':','ঃ','du:kho'],['t``','ৎ','hoThat``'],[',,','হসন্ত','k,,'],['.','দাঁড়ি','ami.'],['$','৳','100$'],['`','ভাঙন','k`h']];
+$('cSym').innerHTML = SY.map(([k, d, ex]) => '<tr><td><code>' + esc(k) + '</code></td><td>' + esc(d) + '</td><td><code>' + esc(ex) + '</code> → <b>' + esc(AvroPhonetic.parse(ex)) + '</b></td></tr>').join('');
+
+// speed test
+let P = 0, t0 = 0, timer = 0;
+function drawPassage(){
+  const words = PASSAGES[P][0].split(' '), typed = AvroPhonetic.parse($('speedIn').value).split(' ').filter(Boolean);
+  const endsSpace = /\s$/.test($('speedIn').value);
+  $('passage').innerHTML = words.map((w, i) => {
+    let c = '';
+    if (i < typed.length) { const fin = i < typed.length - 1 || endsSpace; c = N(typed[i]) === N(w) ? 'ok' : (fin ? 'bad' : 'now'); }
+    else if (i === typed.length) c = 'now';
+    return '<span class="' + c + '">' + esc(w) + '</span>';
+  }).join(' ');
+  const fin = typed.filter((_, i) => i < typed.length - 1 || endsSpace);
+  const correct = fin.filter((w, i) => N(w) === N(words[i] || '')).length;
+  $('sAcc').textContent = fin.length ? BN(Math.round(100 * correct / fin.length)) + '%' : '—';
+  if (t0) { const min = (Date.now() - t0) / 60000; $('sWpm').textContent = BN(min > 0.02 ? Math.round(correct / min) : 0); }
+  if (fin.length >= words.length && correct === words.length) { clearInterval(timer); timer = 0; toast('দারুণ! বাক্য শেষ'); }
+}
+function tick(){ const s = Math.floor((Date.now() - t0) / 1000); $('sTime').textContent = BN(Math.floor(s / 60)) + ':' + BN(String(s % 60).padStart(2, '0')); }
+function newPassage(){ P = (P + 1) % PASSAGES.length; $('speedIn').value = ''; $('speedLive').textContent = ''; t0 = 0; clearInterval(timer); timer = 0; $('sWpm').textContent = '০'; $('sTime').textContent = '০:০০'; drawPassage(); }
+$('speedIn').addEventListener('input', () => {
+  if (!t0 && $('speedIn').value) { t0 = Date.now(); timer = setInterval(tick, 500); }
+  $('speedLive').textContent = AvroPhonetic.parse($('speedIn').value); drawPassage();
+});
+$('speedNew').addEventListener('click', newPassage);
+
+// free practice
+const freeRender = () => { $('freeOut').textContent = AvroPhonetic.parse($('freeIn').value); };
+$('freeIn').addEventListener('input', freeRender);
+$('freeCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('freeOut').textContent); toast('কপি হয়েছে'); } catch (e) { toast('কপি করা গেল না'); } });
+
+// routing
+const VIEWS = {cheat: 'vCheat', speed: 'vSpeed', free: 'vFree', setup: 'vSetup'};
+function route(){
+  const h = location.hash.slice(1);
+  const li = LESSONS.findIndex(l => l.id === h);
+  for (const id of ['vLesson', 'vCheat', 'vSpeed', 'vFree', 'vSetup']) $(id).hidden = true;
+  if (VIEWS[h]) { $(VIEWS[h]).hidden = false; if (h === 'speed') drawPassage(); if (h === 'free') freeRender(); }
+  else { $('vLesson').hidden = false; showLesson(li >= 0 ? li : 0); }
+  markNav(); window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+$('resetBtn').addEventListener('click', () => { done = {}; store.set('done', done); drawNav(); route(); toast('অগ্রগতি মুছে ফেলা হয়েছে'); });
+
+// download
+let dlApi = null;
+if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { dlApi = d; }).catch(() => {});
+$('dlBtn').addEventListener('click', async () => {
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  if (dlApi) { try { await dlApi.save({filename: 'Avro-Shikhun.html', data: html}); toast('ডাউনলোড হয়েছে'); } catch (e) { toast('ডাউনলোড হয়নি'); } return; }
+  try { const url = URL.createObjectURL(new Blob([html], {type: 'text/html'})); const a = document.createElement('a'); a.href = url; a.download = 'Avro-Shikhun.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+  catch (e) { toast('ডাউনলোড বন্ধ'); }
+});
+
+drawKb(); drawNav(); route();
+}
+</script>
+</body>
+</html>

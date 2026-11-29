@@ -2,7 +2,7 @@
 ; Build: ISCC.exe installer\BornoTSF.iss   (after building Release|x64 and Release|Win32)
 
 #define AppName "BornoTSF Pro"
-#define AppVersion "2026.11.29.1"
+#define AppVersion "2026.11.29.2"
 #define AppPublisher "Codepotro (BornoTSF) + Borno Pro changes"
 #define SrcRoot ".."
 
@@ -47,6 +47,7 @@ Source: "{#SrcRoot}\assets\entries\ac.json"; DestDir: "{commonappdata}\BornoTSF\
 Source: "{#SrcRoot}\assets\dictionary\words.txt"; DestDir: "{commonappdata}\BornoTSF\dictionaries"; Flags: ignoreversion
 Source: "{#SrcRoot}\layoutParsers\khipro-port\bn-khipro.mim"; DestDir: "{commonappdata}\BornoTSF\layouts"; Flags: ignoreversion
 Source: "{#SrcRoot}\docs\BornoTSF-Tutorial.html"; DestDir: "{commonappdata}\BornoTSF\docs"; Flags: ignoreversion
+Source: "{#SrcRoot}\docs\Avro-Shikhun.html"; DestDir: "{commonappdata}\BornoTSF\docs"; Flags: ignoreversion
 
 ; Per-user copies (the IME prefers these, so a user can customise them)
 Source: "{#SrcRoot}\assets\entries\ac.json"; DestDir: "{userappdata}\BornoTSF\dictionaries"; Flags: ignoreversion onlyifdoesntexist
@@ -54,11 +55,13 @@ Source: "{#SrcRoot}\layoutParsers\khipro-port\bn-khipro.mim"; DestDir: "{userapp
 
 ; Program folder
 Source: "{#SrcRoot}\docs\BornoTSF-Tutorial.html"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SrcRoot}\docs\Avro-Shikhun.html"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcRoot}\assets\image\BornoTSF.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcRoot}\LICENSE.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcRoot}\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
+Name: "{group}\অভ্র শিখুন (Learn Avro)"; Filename: "{app}\Avro-Shikhun.html"
 Name: "{group}\BornoTSF Tutorial (টিউটোরিয়াল)"; Filename: "{app}\BornoTSF-Tutorial.html"
 Name: "{group}\Uninstall BornoTSF"; Filename: "{uninstallexe}"
 
@@ -70,7 +73,8 @@ Root: HKCU; Subkey: "Software\BornoTSF"; ValueType: dword; ValueName: "ShowEngli
 Root: HKCU; Subkey: "Software\BornoTSF"; ValueType: dword; ValueName: "BanglaMode"; ValueData: "1"; Flags: createvalueifdoesntexist
 
 [Run]
-Filename: "{app}\BornoTSF-Tutorial.html"; Description: "Open the tutorial (টিউটোরিয়াল খুলুন)"; Flags: postinstall shellexec skipifsilent nowait
+Filename: "{app}\Avro-Shikhun.html"; Description: "অভ্র শেখার কোর্স খুলুন (Learn Avro)"; Flags: postinstall shellexec skipifsilent nowait
+Filename: "{app}\BornoTSF-Tutorial.html"; Description: "Open the tutorial (টিউটোরিয়াল খুলুন)"; Flags: postinstall shellexec skipifsilent nowait unchecked
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{commonappdata}\BornoTSF\dictionaries\words.txt"
@@ -79,6 +83,7 @@ Type: filesandordirs; Name: "{commonappdata}\BornoTSF\docs"
 [Code]
 var
   LayoutPage: TInputOptionWizardPage;
+  HotkeyPage: TInputOptionWizardPage;
 
 procedure InitializeWizard;
 begin
@@ -95,6 +100,14 @@ begin
   LayoutPage.Values[2] := False;
   LayoutPage.Values[3] := True;
   LayoutPage.Values[4] := False;
+
+  HotkeyPage := CreateInputOptionPage(LayoutPage.ID,
+    'Bangla / English switch key', 'Which key should switch between Bangla and English?',
+    'You can also left-click the Borno icon in the taskbar. This can be changed later in Settings.', True, False);
+  HotkeyPage.Add('F12  (same as Avro Keyboard)');
+  HotkeyPage.Add('Ctrl + Space');
+  HotkeyPage.Add('Ctrl + Alt + B');
+  HotkeyPage.Values[0] := True;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -124,5 +137,13 @@ begin
   // DllRegisterServer reads this value to decide which layouts to enable,
   // so write it before the files are installed and registered.
   if CurStep = ssInstall then
+  begin
     RegWriteStringValue(HKEY_CURRENT_USER, 'Software\BornoTSF', 'EnabledLayouts', SelectedLayouts());
+    if HotkeyPage.Values[0] then
+      RegWriteDWordValue(HKEY_CURRENT_USER, 'Software\BornoTSF', 'ToggleHotkey', 1)
+    else if HotkeyPage.Values[2] then
+      RegWriteDWordValue(HKEY_CURRENT_USER, 'Software\BornoTSF', 'ToggleHotkey', 2)
+    else
+      RegWriteDWordValue(HKEY_CURRENT_USER, 'Software\BornoTSF', 'ToggleHotkey', 0);
+  end;
 end;

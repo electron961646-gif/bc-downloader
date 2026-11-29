@@ -25,10 +25,11 @@ if exist "%~dp0assets\dictionary\words.txt" (
     copy /y "%~dp0assets\dictionary\words.txt" "%ProgramData%\BornoTSF\dictionaries\words.txt" >nul 2>&1
 )
 
-:: Copy the offline tutorial
+:: Copy the offline tutorial and Avro course
 if exist "%~dp0docs\BornoTSF-Tutorial.html" (
     if not exist "%ProgramData%\BornoTSF\docs" mkdir "%ProgramData%\BornoTSF\docs" >nul 2>&1
     copy /y "%~dp0docs\BornoTSF-Tutorial.html" "%ProgramData%\BornoTSF\docs\BornoTSF-Tutorial.html" >nul 2>&1
+    copy /y "%~dp0docs\Avro-Shikhun.html" "%ProgramData%\BornoTSF\docs\Avro-Shikhun.html" >nul 2>&1
 )
 
 :: Copy bn-khipro.mim
