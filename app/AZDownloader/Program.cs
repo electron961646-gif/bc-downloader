@@ -13,7 +13,7 @@ namespace AZDownloader
 	{
 		public const string AppName = "A-Z Downloader";
 
-		public const string Version = "1.3.5";
+		public const string Version = "1.3.6";
 
 		private const string RunKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
@@ -28,6 +28,7 @@ namespace AZDownloader
 			{
 			}
 			ServicePointManager.DefaultConnectionLimit = 256;
+			ThreadPool.SetMinThreads(48, 48);
 			ServicePointManager.Expect100Continue = false;
 			ServicePointManager.UseNagleAlgorithm = false;
 			try

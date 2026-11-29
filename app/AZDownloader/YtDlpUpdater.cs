@@ -61,7 +61,11 @@ namespace AZDownloader
 			{
 				return false;
 			}
-			lock (gate)
+			if (!System.Threading.Monitor.TryEnter(gate, afterFailure ? 0 : 200000))
+			{
+				return false;
+			}
+			try
 			{
 				if (afterFailure && DateTime.UtcNow - lastAttemptUtc < TimeSpan.FromMinutes(30))
 				{
@@ -99,7 +103,12 @@ namespace AZDownloader
 				finally
 				{
 					Busy = false;
+					Log.Write("yt-dlp update: " + LastResult);
 				}
+			}
+			finally
+			{
+				System.Threading.Monitor.Exit(gate);
 			}
 		}
 	}

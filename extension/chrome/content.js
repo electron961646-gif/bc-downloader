@@ -309,12 +309,24 @@
     return e;
   }
 
+  // A spinner always shows how long it has been waiting, and what usually helps when it takes long.
+  let spinTimer = 0;
   function message(text, kind, spinner) {
+    clearInterval(spinTimer);
     menu.replaceChildren();
     const m = el("div", "msg " + (kind || ""));
     if (spinner) m.appendChild(el("span", "spin"));
-    m.appendChild(document.createTextNode(text));
+    const t = document.createTextNode(text);
+    m.appendChild(t);
     menu.appendChild(m);
+    if (spinner) {
+      const start = Date.now();
+      spinTimer = setInterval(() => {
+        if (!m.isConnected) { clearInterval(spinTimer); return; }
+        const s = Math.round((Date.now() - start) / 1000);
+        t.textContent = text + "  " + s + "s" + (s >= 25 ? " — the first time on a site can take up to a minute" : "");
+      }, 1000);
+    }
   }
 
   function formatSize(bytes) {
@@ -757,6 +769,7 @@
         return true;
       }
       if (viaApp && viaApp.notRunning) { message("A-Z Downloader isn't running. Start it, then try again.", "bad"); return true; }
+      if (viaApp && viaApp.error && /Allow this browser|Still reading/i.test(viaApp.error)) { message(viaApp.error, "bad"); return true; }
     }
     if (a && a.others && a.others.length) { renderDriveChooser(a); return true; }
     message("Asking A-Z Downloader about this Drive file…", "", true);
@@ -817,6 +830,10 @@
       }
       if (answer && answer.notRunning) {
         message("A-Z Downloader isn't running. Start it, then try again.", "bad");
+        return;
+      }
+      if (answer && answer.error && !(answer.options && answer.options.length) && /isn't running|Allow this browser|Still reading/i.test(answer.error)) {
+        message(answer.error, "bad");
         return;
       }
       if (answer && answer.timedOut) {

@@ -114,6 +114,15 @@ function cleanUserAgent(ua) {
 // Qualities for the on-video menu. yt-dlp needs a few seconds to read the page; cap it so the menu
 // never spins forever when a site is slow or unsupported.
 async function videoFormats(url, referrer) {
+  // First a quick check that the app is there and this browser is allowed, so the menu never spins for
+  // minutes when the app is closed, restarting after an update, or waiting for the user to allow pairing.
+  const ping = await requestOnce("/ping", null, 4000);
+  if (!ping.ok) return { notRunning: true, error: "A-Z Downloader isn't running (or is restarting after an update). Start it, then click Download again." };
+  checkSelfUpdate(ping.data);
+  if (ping.data && ping.data.paired === false) {
+    pairWithApp();
+    return { error: "Allow this browser: A-Z Downloader just opened a window asking to connect. Click Yes there, then click Download again." };
+  }
   // Only the cookies the browser itself would send to this address; never another site's.
   const cookies = await cookiesFor(url);
   const r = await requestApp("/formats", {

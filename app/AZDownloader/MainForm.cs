@@ -191,6 +191,17 @@ namespace AZDownloader
 			};
 			toolStripMenuItem3.DropDownItems.Add(shutdownWhenDone);
 			ToolStripMenuItem toolStripMenuItem4 = new ToolStripMenuItem("&Help");
+			toolStripMenuItem4.DropDownItems.Add(MenuItem("Open &log folder", Keys.None, delegate
+			{
+				try
+				{
+					System.IO.Directory.CreateDirectory(Log.Folder);
+					System.Diagnostics.Process.Start("explorer.exe", "\"" + Log.Folder + "\"");
+				}
+				catch (Exception)
+				{
+				}
+			}));
 			toolStripMenuItem4.DropDownItems.Add(MenuItem("&About", Keys.None, delegate
 			{
 				ShowAbout();
@@ -772,6 +783,8 @@ namespace AZDownloader
 			StartBridge();
 			RebuildList();
 			manager.Pump();
+			AppUpdater.UserBusy = () => manager.ActiveCount > 0 || DateTime.UtcNow - AnalyzeCache.LastRequestUtc < TimeSpan.FromMinutes(3);
+			Log.Write("started (yt-dlp " + (Tools.IsInstalled(Tools.YtDlp) ? "installed" : "missing") + ", update source " + settings.UpdateRepo + ")");
 			YtDlpUpdater.StartDailyCheck();
 			StartUpdateLoop();
 			if (startupArgs.Contains("--updated"))
@@ -983,10 +996,18 @@ namespace AZDownloader
 			form.Size = new Size(1, 1);
 			form.FormBorderStyle = FormBorderStyle.None;
 			form.Opacity = 0.0;
+			try
+			{
+				tray.ShowBalloonTip(8000, "Allow the browser extension?", "A-Z Downloader is asking whether the browser may connect. Click Yes in its window.", ToolTipIcon.Info);
+			}
+			catch (Exception)
+			{
+			}
 			using (Form form2 = form)
 			{
 				form2.Show();
 				form2.Activate();
+				NativeMethods.ForceForeground(form2.Handle);
 				return MessageBox.Show(form2, "A browser extension wants to connect to A-Z Downloader so it can send downloads to it.\n\nAllow it only if you just installed or reloaded the A-Z Downloader extension in your browser.", "A-Z Downloader", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 			}
 		}

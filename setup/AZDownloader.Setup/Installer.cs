@@ -127,7 +127,7 @@ namespace AZDownloader.Setup
 			using (RegistryKey registryKey4 = Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AZDownloader"))
 			{
 				registryKey4.SetValue("DisplayName", "A-Z Downloader");
-				registryKey4.SetValue("DisplayVersion", "1.3.5");
+				registryKey4.SetValue("DisplayVersion", "1.3.6");
 				registryKey4.SetValue("Publisher", "A-Z Downloader");
 				registryKey4.SetValue("DisplayIcon", text3 + ",0");
 				registryKey4.SetValue("InstallLocation", dir);

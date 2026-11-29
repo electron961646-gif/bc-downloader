@@ -34,6 +34,13 @@ namespace AZDownloader
 
 		public static volatile bool Working;
 
+		// True while the user is downloading or the browser is asking about videos: background updates then
+		// wait, so they never slow down what the user is doing.
+		public static Func<bool> UserBusy = () => false;
+
+		[ThreadStatic]
+		private static bool manualRun;
+
 		private static void Report(string text, int percent)
 		{
 			Status = text;
@@ -51,8 +58,18 @@ namespace AZDownloader
 			}
 		}
 
+		private static void WaitWhileUserBusy(string label)
+		{
+			while (!manualRun && UserBusy())
+			{
+				Report(label + " (paused while you are downloading)", -1);
+				Thread.Sleep(5000);
+			}
+		}
+
 		private static void DownloadWithProgress(string url, string path, string label)
 		{
+			WaitWhileUserBusy(label);
 			HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
 			req.UserAgent = "A-Z Downloader/" + Program.Version;
 			req.AllowAutoRedirect = true;
@@ -74,6 +91,10 @@ namespace AZDownloader
 						{
 							output.Write(buffer, 0, n);
 							done += n;
+							if (!manualRun && UserBusy())
+							{
+								WaitWhileUserBusy(label);
+							}
 							int pct = (total > 0) ? (int)(done * 100 / total) : -1;
 							if (pct != lastPercent)
 							{
@@ -178,6 +199,7 @@ namespace AZDownloader
 					return null;
 				}
 				Working = true;
+				manualRun = force;
 				Report("Checking for a new version…", -1);
 				Stamp("app", "checked " + repo);
 				Dictionary<string, object> data;
@@ -239,6 +261,7 @@ namespace AZDownloader
 					throw new IOException("The downloaded update doesn't match its checksum; it was not installed.");
 				}
 				Stamp("app", "downloaded " + tag);
+				Log.Write("app update " + tag + " downloaded and verified");
 				Report("Version " + latest.ToString(3) + " is ready to install.", 100);
 				return new Release
 				{
@@ -250,6 +273,7 @@ namespace AZDownloader
 			catch (Exception ex)
 			{
 				Report("Update failed: " + ex.Message, 0);
+				Log.Write("app update check failed: " + ex.Message);
 				throw;
 			}
 			finally
@@ -262,7 +286,17 @@ namespace AZDownloader
 		// FFmpeg and Deno: a fresh official build once a month (only when nothing is using them).
 		public static void UpdateComponentsMonthly(Settings settings, Func<bool> idle)
 		{
-			if (!settings.AutoUpdateVideoEngine || !Due("components", TimeSpan.FromDays(30)))
+			if (!settings.AutoUpdateVideoEngine)
+			{
+				return;
+			}
+			// The installer just brought fresh FFmpeg/Deno: start the monthly clock instead of downloading again.
+			if (!File.Exists(StampPath("components")))
+			{
+				Stamp("components", "installed with the app");
+				return;
+			}
+			if (!Due("components", TimeSpan.FromDays(30)) || UserBusy())
 			{
 				return;
 			}

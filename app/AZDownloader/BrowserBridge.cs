@@ -220,6 +220,7 @@ namespace AZDownloader
 					status = 400;
 					return "{\"error\":\"an http, https or ftp url is required\"}";
 				}
+				Log.Write("browser add " + Log.Short(text));
 				AddRequest addRequest = new AddRequest();
 				addRequest.Url = text;
 				addRequest.Referrer = Json.GetString(dictionary2, "referrer");
@@ -295,7 +296,7 @@ namespace AZDownloader
 					string referrer = Json.GetString(data2, "referrer");
 					string cookies = Json.GetString(data2, "cookies");
 					string userAgent = Json.GetString(data2, "userAgent");
-					MediaInfo mediaInfo = ((!HlsDownloader.IsHlsUrl(text5) && !HlsDownloader.IsSupportedPage(text5) && Media.IsAvailable) ? Media.Analyze(text5, referrer, cookies, userAgent) : HlsDownloader.Analyze(text5, referrer, cookies, userAgent));
+					MediaInfo mediaInfo = AnalyzeCache.Get(text5, () => (!HlsDownloader.IsHlsUrl(text5) && !HlsDownloader.IsSupportedPage(text5) && Media.IsAvailable) ? Media.Analyze(text5, referrer, cookies, userAgent) : HlsDownloader.Analyze(text5, referrer, cookies, userAgent), 120000);
 					return Json.Serialize(new
 					{
 						title = mediaInfo.Title,
@@ -364,6 +365,7 @@ namespace AZDownloader
 
 		private string Pair(out int status)
 		{
+			Log.Write("browser asks to pair");
 			lock (pairLock)
 			{
 				if (DateTime.UtcNow < pairRefusedUntil)

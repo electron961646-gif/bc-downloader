@@ -27,40 +27,36 @@ namespace AZDownloader
 			Process p = Start(exe, args);
 			try
 			{
-				StringBuilder err = new StringBuilder();
-				p.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e)
-				{
-					if (e.Data != null)
-					{
-						lock (err)
-						{
-							err.AppendLine(e.Data);
-						}
-					}
-				};
-				p.BeginErrorReadLine();
-				Thread thread = null;
-				string output = null;
-				Thread thread2 = new Thread((ThreadStart)delegate
-				{
-					output = p.StandardOutput.ReadToEnd();
-				});
-				thread2.IsBackground = true;
-				thread = thread2;
-				thread.Start();
+				// Both pipes are read on dedicated threads (not the thread pool, which can run dry when the
+				// browser sends many requests), and a helper process that keeps the pipes open after yt-dlp has
+				// exited can't make us wait forever.
+				StringBuilder errText = new StringBuilder();
+				StringBuilder outText = new StringBuilder();
+				Thread errThread = Pump(p.StandardError, errText);
+				Thread outThread = Pump(p.StandardOutput, outText);
 				if (!p.WaitForExit(timeoutMs))
 				{
 					KillTree(p);
+					Log.Write("TIMEOUT " + Path.GetFileName(exe) + " after " + timeoutMs / 1000 + "s");
 					throw new TimeoutException(Path.GetFileName(exe) + " did not respond in time.");
 				}
-				thread.Join();
-				p.WaitForExit();
-				lock (err)
+				if (!outThread.Join(4000) || !errThread.Join(2000))
 				{
-					stderr = err.ToString();
+					Log.Write("pipes still open after " + Path.GetFileName(exe) + " exited; continuing");
+				}
+				lock (errText)
+				{
+					stderr = errText.ToString();
 				}
 				exitCode = p.ExitCode;
-				return output ?? "";
+				if (exitCode != 0)
+				{
+					Log.Write(Path.GetFileName(exe) + " exit " + exitCode + ": " + (LastErrorLine(stderr) ?? ""));
+				}
+				lock (outText)
+				{
+					return outText.ToString();
+				}
 			}
 			finally
 			{
@@ -69,6 +65,32 @@ namespace AZDownloader
 					((IDisposable)p).Dispose();
 				}
 			}
+		}
+
+		// Copies a pipe into a buffer as it arrives, so what was written is kept even if the pipe never closes.
+		private static Thread Pump(StreamReader reader, StringBuilder into)
+		{
+			Thread thread = new Thread((ThreadStart)delegate
+			{
+				try
+				{
+					char[] buffer = new char[16384];
+					int count;
+					while ((count = reader.Read(buffer, 0, buffer.Length)) > 0)
+					{
+						lock (into)
+						{
+							into.Append(buffer, 0, count);
+						}
+					}
+				}
+				catch (Exception)
+				{
+				}
+			});
+			thread.IsBackground = true;
+			thread.Start();
+			return thread;
 		}
 
 		public static Process Start(string exe, string args)
