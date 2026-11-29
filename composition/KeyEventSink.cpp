@@ -72,8 +72,18 @@ BOOL BornoTSF::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT *p
         return FALSE;
     }
 
+    // Alt + key is a menu/app shortcut, never text
+    if (GetKeyState(VK_MENU) & 0x8000)
+    {
+        return FALSE;
+    }
+
     if (!isOpen)
     {
+        if (Global::englishModeSuggest && _pCompositionProcessorEngine)
+        {
+            return _IsEnglishModeKeyEaten(codeIn, pCodeOut, pwch, pKeyState);
+        }
         return FALSE;
     }
 
@@ -108,6 +118,52 @@ BOOL BornoTSF::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT *p
     return FALSE;
 }
 
+// English mode with spelling suggestions: letters are composed so a suggestion list
+// can be shown; anything else finishes the word and goes to the app unchanged.
+BOOL BornoTSF::_IsEnglishModeKeyEaten(UINT codeIn, _Out_ UINT *pCodeOut, _Out_writes_(1) WCHAR *pwch, _Out_opt_ _KEYSTROKE_STATE *pKeyState)
+{
+    WCHAR wch = ConvertVKey(codeIn);
+    *pCodeOut = codeIn;
+    if (pwch) *pwch = wch;
+
+    const bool composing = _IsComposing() != FALSE;
+    const bool letter = (wch >= L'a' && wch <= L'z') || (wch >= L'A' && wch <= L'Z');
+
+    auto set = [&](KEYSTROKE_CATEGORY c, KEYSTROKE_FUNCTION f) {
+        if (pKeyState) { pKeyState->Category = c; pKeyState->Function = f; }
+    };
+
+    if (letter || (composing && wch == L'\''))
+    {
+        set(CATEGORY_COMPOSING, FUNCTION_INPUT);
+        return TRUE;
+    }
+    if (!composing) return FALSE;
+
+    switch (codeIn)
+    {
+    case VK_SHIFT: case VK_LSHIFT: case VK_RSHIFT:
+    case VK_CONTROL: case VK_LCONTROL: case VK_RCONTROL:
+    case VK_MENU: case VK_LMENU: case VK_RMENU:
+    case VK_CAPITAL: case VK_LWIN: case VK_RWIN:
+        return FALSE;
+    case VK_BACK:
+        set(CATEGORY_COMPOSING, FUNCTION_BACKSPACE);
+        return TRUE;
+    case VK_ESCAPE:
+        set(CATEGORY_COMPOSING, FUNCTION_CANCEL);
+        return TRUE;
+    case VK_LEFT: case VK_RIGHT: case VK_UP: case VK_DOWN:
+    case VK_HOME: case VK_END: case VK_PRIOR: case VK_NEXT:
+        set(CATEGORY_COMPOSING, FUNCTION_CONVERT);
+        return TRUE;
+    default:
+        // space, Enter, digits, punctuation, Tab...: finish the word, let the key through
+        set(CATEGORY_INVOKE_COMPOSITION_EDIT_SESSION, FUNCTION_FINALIZE_TEXTSTORE);
+        return FALSE;
+    }
+}
+
 WCHAR BornoTSF::ConvertVKey(UINT code)
 {
     UINT scanCode = MapVirtualKey(code, 0);
@@ -116,6 +172,12 @@ WCHAR BornoTSF::ConvertVKey(UINT code)
     if (!GetKeyboardState(abKbdState))
     {
         return 0;
+    }
+
+    // Phonetic layouts are case sensitive: a forgotten Caps Lock must not turn t into ট
+    if (Global::isImeEnabled && Global::ignoreCapsLock)
+    {
+        abKbdState[VK_CAPITAL] &= ~0x01;
     }
 
     static HKL hklUS = LoadKeyboardLayout(L"00000409", KLF_NOTELLSHELL);

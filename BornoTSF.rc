@@ -114,7 +114,7 @@ END
 // Dialog
 //
 
-IDD_SETTINGS DIALOGEX 0, 0, 300, 262
+IDD_SETTINGS DIALOGEX 0, 0, 300, 338
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "BornoTSF Settings"
 FONT 9, "Segoe UI", 400, 0, 0x1
@@ -129,27 +129,40 @@ BEGIN
     GROUPBOX        "Typing",IDC_STATIC,154,6,138,96
     CONTROL         "Phonetic auto correction",IDC_CHK_PHONETIC_CORRECTION,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,162,20,124,11
     CONTROL         "Traditional typing (Jatiyo/Probhat)",IDC_CHK_TYPING_STYLE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,162,35,128,11
-    LTEXT           "Bangla / English switch key:",IDC_STATIC,162,55,124,9
-    COMBOBOX        IDC_CMB_HOTKEY,162,66,122,80,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Bangla / English switch key:",IDC_STATIC,162,52,124,9
+    COMBOBOX        IDC_CMB_HOTKEY,162,63,122,80,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     CONTROL         "Keep my keyboard in new apps/tabs",IDC_CHK_SAME_KB,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,162,84,128,11
 
-    GROUPBOX        "Word suggestions (Borno / Avro phonetic)",IDC_STATIC,8,106,284,82
-    CONTROL         "Show dictionary word suggestions",IDC_CHK_SUGGEST,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,120,180,11
-    CONTROL         "Remember the word I pick (learning)",IDC_CHK_LEARN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,135,180,11
-    CONTROL         "Also offer the typed English word",IDC_CHK_SHOW_EN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,150,180,11
-    CONTROL         "Keep exact phonetic output first",IDC_CHK_PHONETIC_FIRST,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,165,180,11
-    PUSHBUTTON      "Clear learned words",IDC_BTN_CLEAR_LEARNED,204,164,80,14
+    GROUPBOX        "Suggestions",IDC_STATIC,8,106,284,116
+    CONTROL         "Dictionary word suggestions",IDC_CHK_SUGGEST,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,120,132,11
+    CONTROL         "Correct my typos (fuzzy match)",IDC_CHK_FUZZY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,134,132,11
+    CONTROL         "Remember the word I pick",IDC_CHK_LEARN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,148,132,11
+    CONTROL         "Learn new words I type",IDC_CHK_AUTOLEARN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,162,132,11
+    CONTROL         "Keep exact phonetic output first",IDC_CHK_PHONETIC_FIRST,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,176,132,11
+    CONTROL         "Also offer the typed English word",IDC_CHK_SHOW_EN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,154,120,134,11
+    CONTROL         "English spelling suggestions",IDC_CHK_EN_SUGGEST,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,154,134,134,11
+    CONTROL         "Suggestions in English mode (beta)",IDC_CHK_EN_MODE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,154,148,134,11
+    LTEXT           "Rows in the list:",IDC_STATIC,154,166,60,9
+    COMBOBOX        IDC_CMB_MAXCAND,218,164,66,80,CBS_DROPDOWNLIST | WS_TABSTOP
+    PUSHBUTTON      "Clear learned words",IDC_BTN_CLEAR_LEARNED,16,200,84,15
+    PUSHBUTTON      "Edit auto-correct list",IDC_BTN_EDIT_AC,106,200,88,15
+    PUSHBUTTON      "Open my word files",IDC_BTN_DATA_FOLDER,200,200,84,15
 
-    GROUPBOX        "Suggestion window",IDC_STATIC,8,192,284,40
-    LTEXT           "Theme:",IDC_STATIC,16,210,30,9
-    COMBOBOX        IDC_CMB_THEME,48,208,90,60,CBS_DROPDOWNLIST | WS_TABSTOP
-    LTEXT           "Text size:",IDC_STATIC,152,210,36,9
-    COMBOBOX        IDC_CMB_FONTSIZE,190,208,94,80,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "Numbers, punctuation and keys",IDC_STATIC,8,226,284,32
+    CONTROL         "Bangla digits",IDC_CHK_BN_DIGITS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,240,84,11
+    CONTROL         "Full stop = dari",IDC_CHK_DARI,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,104,240,84,11
+    CONTROL         "Ignore Caps Lock",IDC_CHK_CAPS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,196,240,90,11
 
-    PUSHBUTTON      "Tutorial",IDC_BTN_TUTORIAL,8,240,56,15
-    PUSHBUTTON      "About...",IDC_BTN_ABOUT,68,240,50,15
-    DEFPUSHBUTTON   "OK",IDOK,186,240,50,15
-    PUSHBUTTON      "Cancel",IDCANCEL,242,240,50,15
+    GROUPBOX        "Suggestion window",IDC_STATIC,8,262,284,40
+    LTEXT           "Theme:",IDC_STATIC,16,280,30,9
+    COMBOBOX        IDC_CMB_THEME,48,278,90,60,CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT           "Text size:",IDC_STATIC,152,280,36,9
+    COMBOBOX        IDC_CMB_FONTSIZE,190,278,94,80,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+    PUSHBUTTON      "Tutorial",IDC_BTN_TUTORIAL,8,314,56,15
+    PUSHBUTTON      "About...",IDC_BTN_ABOUT,68,314,50,15
+    DEFPUSHBUTTON   "OK",IDOK,186,314,50,15
+    PUSHBUTTON      "Cancel",IDCANCEL,242,314,50,15
 END
 
 IDD_ABOUT DIALOGEX 0, 0, 230, 145

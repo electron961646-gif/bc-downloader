@@ -47,6 +47,9 @@
 #define MENU_ITEM_ID_TUTORIAL           40035
 #define MENU_ITEM_ID_LEARN_AVRO         40036
 #define MENU_ITEM_ID_SAME_KB            40037
+#define MENU_ITEM_ID_EN_SUGGEST         40038
+#define MENU_ITEM_ID_EN_MODE            40039
+#define MENU_ITEM_ID_FUZZY              40040
 
 #define IDD_SETTINGS                    110
 #define IDD_ABOUT                       111
@@ -71,6 +74,16 @@
 #define IDC_BTN_CLEAR_LEARNED           1019
 #define IDC_BTN_TUTORIAL                1020
 #define IDC_CHK_SAME_KB                 1021
+#define IDC_CHK_AUTOLEARN               1022
+#define IDC_CHK_FUZZY                   1023
+#define IDC_CHK_EN_SUGGEST              1024
+#define IDC_CHK_EN_MODE                 1025
+#define IDC_CMB_MAXCAND                 1026
+#define IDC_BTN_EDIT_AC                 1027
+#define IDC_BTN_DATA_FOLDER             1028
+#define IDC_CHK_BN_DIGITS               1029
+#define IDC_CHK_DARI                    1030
+#define IDC_CHK_CAPS                    1031
 #define IDC_STATIC                      -1
 
 

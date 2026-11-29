@@ -26,6 +26,14 @@ DWORD candidateTheme = 0;
 DWORD toggleHotkey = 0;
 DWORD candidateFontSize = 16;
 BOOL sameKeyboardAllApps = TRUE;
+BOOL englishSuggest = TRUE;
+BOOL fuzzyCorrect = TRUE;
+BOOL autoLearnWords = TRUE;
+BOOL englishModeSuggest = FALSE;
+BOOL ignoreCapsLock = TRUE;
+BOOL banglaDigits = TRUE;
+BOOL dariForPeriod = TRUE;
+DWORD maxCandidates = 9;
 BOOL candidateUserMoved = FALSE;
 
 

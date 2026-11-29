@@ -109,28 +109,58 @@ HRESULT BornoTSF::_HandleCompositionInputWorker(_In_ CCompositionProcessorEngine
 
     std::vector<std::wstring> candidates;
     int selected = 0;
-    int englishIndex = -1;
+    unsigned englishMask = 0;
 
-    const bool isPhonetic = Settings::IsPhoneticLayout(Global::currentLayout) != FALSE;
+    const bool englishMode = !Global::isImeEnabled;   // composing only for English spell suggestions
+    const bool isPhonetic = englishMode || Settings::IsPhoneticLayout(Global::currentLayout) != FALSE;
     const DWORD_PTR keyLen = pCompositionProcessorEngine->GetVirtualKeyLength();
+    const size_t maxRows = (Global::maxCandidates >= 5 && Global::maxCandidates <= 9) ? Global::maxCandidates : 9;
 
-    if (keyLen > 0 && isPhonetic)
+    auto addEnglish = [&](const std::wstring& w) {
+        if (w.empty() || candidates.size() >= maxRows) return;
+        if (std::find(candidates.begin(), candidates.end(), w) != candidates.end()) return;
+        candidates.push_back(w);
+        englishMask |= 1u << (candidates.size() - 1);
+    };
+
+    if (keyLen > 0 && englishMode)
+    {
+        std::wstring rawKeys(pCompositionProcessorEngine->GetVirtualKeys(), keyLen);
+        candidates.push_back(rawKeys);
+        for (const auto& w : CSuggestionEngine::Instance().EnglishSuggestEx(rawKeys, maxRows - 1, true))
+        {
+            if (candidates.size() >= maxRows) break;
+            if (std::find(candidates.begin(), candidates.end(), w) == candidates.end()) candidates.push_back(w);
+        }
+    }
+    else if (keyLen > 0 && isPhonetic)
     {
         std::wstring rawKeys(pCompositionProcessorEngine->GetVirtualKeys(), keyLen);
 
         // "\\" escapes and backtick tricks are layout features: don't second-guess them
         const bool literalInput = rawKeys.find(L'\\') != std::wstring::npos;
 
+        std::vector<std::wstring> english;
         if (Global::suggestionEnabled && !literalInput)
         {
             CSuggestionEngine::Converter conv = [pCompositionProcessorEngine](const std::wstring& s) {
                 return pCompositionProcessorEngine->ApplyRulesWithoutAutoCorrect(s);
             };
-            SuggestionResult res = CSuggestionEngine::Instance().Suggest(
-                rawKeys, conv, primary, Global::phoneticFirst != FALSE,
-                Global::showEnglishCandidate ? 8 : 9);
+            SuggestionOptions opt;
+            opt.phoneticFirst = Global::phoneticFirst != FALSE;
+            opt.fuzzy = Global::fuzzyCorrect != FALSE;
+            opt.english = Global::englishSuggest != FALSE;
+            opt.maxEnglish = 2;
+            const size_t enRows = (Global::showEnglishCandidate ? 1 : 0) + (opt.english ? 2 : 0);
+            opt.maxWords = maxRows > enRows + 2 ? maxRows - enRows : 3;
+            SuggestionResult res = CSuggestionEngine::Instance().Suggest(rawKeys, conv, primary, opt);
             candidates = res.words;
             selected = res.selectedIndex;
+            english = res.english;
+            // leave room for the English rows that actually came back
+            const size_t want = (Global::showEnglishCandidate ? 1 : 0) + english.size();
+            while (candidates.size() + want > maxRows && candidates.size() > 3) candidates.pop_back();
+            if (selected >= (int)candidates.size()) selected = 0;
         }
         else
         {
@@ -140,12 +170,8 @@ HRESULT BornoTSF::_HandleCompositionInputWorker(_In_ CCompositionProcessorEngine
                 candidates.push_back(normalParsed);
         }
 
-        if (Global::showEnglishCandidate && !rawKeys.empty() &&
-            std::find(candidates.begin(), candidates.end(), rawKeys) == candidates.end())
-        {
-            candidates.push_back(rawKeys);
-            englishIndex = (int)candidates.size() - 1;
-        }
+        if (Global::showEnglishCandidate) addEnglish(rawKeys);
+        for (const auto& w : english) addEnglish(w);
     }
     else if (!primary.empty())
     {
@@ -167,7 +193,7 @@ HRESULT BornoTSF::_HandleCompositionInputWorker(_In_ CCompositionProcessorEngine
 
     if (isPhonetic && candidates.size() > 1)
     {
-        CCandidateWindow::GetInstance().SetCandidates(candidates, selected, englishIndex);
+        CCandidateWindow::GetInstance().SetCandidates(candidates, selected, englishMask);
         CCandidateWindow::GetInstance().MoveToComposition(ec, pContext, _pComposition);
     }
     else
@@ -282,16 +308,21 @@ HRESULT BornoTSF::_HandleCandidateSelect(TfEditCookie ec, _In_ ITfContext *pCont
     }
 
     // learn the user's choice (only when it differs from what we offered first)
-    if (_pCompositionProcessorEngine && Global::learnSelections &&
+    if (_pCompositionProcessorEngine && Global::isImeEnabled &&
         Settings::IsPhoneticLayout(Global::currentLayout) &&
-        index != CCandidateWindow::GetInstance().GetEnglishIndex() &&
-        (index != CCandidateWindow::GetInstance().GetDefaultIndex() || Global::candidateUserMoved))
+        !CCandidateWindow::GetInstance().IsEnglish(index))
     {
         DWORD_PTR len = _pCompositionProcessorEngine->GetVirtualKeyLength();
         if (len > 0)
         {
             std::wstring raw(_pCompositionProcessorEngine->GetVirtualKeys(), len);
-            CSuggestionEngine::Instance().Learn(raw, selectedStr);
+            if (Global::learnSelections &&
+                (index != CCandidateWindow::GetInstance().GetDefaultIndex() || Global::candidateUserMoved))
+            {
+                CSuggestionEngine::Instance().Learn(raw, selectedStr);
+            }
+            // a word the dictionary does not know, typed twice, becomes a suggestion
+            CSuggestionEngine::Instance().NoteCommitted(raw, selectedStr, Global::autoLearnWords != FALSE);
         }
     }
 

@@ -90,7 +90,7 @@ CCandidateWindow::CCandidateWindow()
     : _hwnd(NULL)
     , _selectedIndex(0)
     , _defaultIndex(0)
-    , _englishIndex(-1)
+    , _englishMask(0)
     , _hoverIndex(-1)
     , _visible(false)
     , _trackingMouse(false)
@@ -212,13 +212,13 @@ void CCandidateWindow::Hide()
     _hoverIndex = -1;
 }
 
-void CCandidateWindow::SetCandidates(const std::vector<std::wstring>& candidates, int selectedIndex, int englishIndex)
+void CCandidateWindow::SetCandidates(const std::vector<std::wstring>& candidates, int selectedIndex, unsigned englishMask)
 {
     _candidates = candidates;
     if ((int)_candidates.size() > kMaxRows) _candidates.resize(kMaxRows);
     _selectedIndex = (selectedIndex >= 0 && selectedIndex < (int)_candidates.size()) ? selectedIndex : 0;
     _defaultIndex = _selectedIndex;
-    _englishIndex = (englishIndex >= 0 && englishIndex < (int)_candidates.size()) ? englishIndex : -1;
+    _englishMask = englishMask & ((1u << _candidates.size()) - 1);
     _hoverIndex = -1;
     if (_candidates.empty())
     {
@@ -235,7 +235,7 @@ void CCandidateWindow::ClearCandidates()
     _candidates.clear();
     _selectedIndex = 0;
     _defaultIndex = 0;
-    _englishIndex = -1;
+    _englishMask = 0;
     Hide();
 }
 
@@ -394,7 +394,7 @@ void CCandidateWindow::RecalculateSize()
     {
         SIZE sz = { 0 };
         GetTextExtentPoint32W(hdc, _candidates[i].c_str(), (int)_candidates[i].length(), &sz);
-        int w = sz.cx + (((int)i == _englishIndex) ? Scale(34) : 0);
+        int w = sz.cx + (IsEnglish((int)i) ? Scale(34) : 0);
         if (w > maxTextWidth) maxTextWidth = w;
     }
 
@@ -498,7 +498,7 @@ void CCandidateWindow::OnPaint(HWND hwnd)
         DrawTextW(hdc, _candidates[i].c_str(), -1, &rcText, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
 
         // "EN" tag for the typed English word
-        if ((int)i == _englishIndex)
+        if (IsEnglish((int)i))
         {
             RECT rcTag = { rcItem.right - Scale(34), rcItem.top + (_rowHeight - Scale(16)) / 2,
                            rcItem.right - Scale(6), rcItem.top + (_rowHeight + Scale(16)) / 2 };

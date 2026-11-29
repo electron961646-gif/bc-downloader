@@ -14,6 +14,7 @@
 #include <shellapi.h>
 #include "CompositionProcessorEngine.h"
 #include "../suggestion/SuggestionEngine.h"
+#include "../storage/DictionaryLoader.h"
 
 #pragma comment(lib, "uxtheme.lib")
 #pragma comment(lib, "shell32.lib")
@@ -73,6 +74,26 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
         CheckDlgButton(hDlg, IDC_CHK_SHOW_EN, Global::showEnglishCandidate ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(hDlg, IDC_CHK_PHONETIC_FIRST, Global::phoneticFirst ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(hDlg, IDC_CHK_SAME_KB, Global::sameKeyboardAllApps ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(hDlg, IDC_CHK_FUZZY, Global::fuzzyCorrect ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(hDlg, IDC_CHK_AUTOLEARN, Global::autoLearnWords ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(hDlg, IDC_CHK_EN_SUGGEST, Global::englishSuggest ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(hDlg, IDC_CHK_EN_MODE, Global::englishModeSuggest ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(hDlg, IDC_CHK_BN_DIGITS, Global::banglaDigits ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(hDlg, IDC_CHK_DARI, Global::dariForPeriod ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(hDlg, IDC_CHK_CAPS, Global::ignoreCapsLock ? BST_CHECKED : BST_UNCHECKED);
+        {
+            HWND mc = GetDlgItem(hDlg, IDC_CMB_MAXCAND);
+            const DWORD rows[] = { 5, 7, 9 };
+            int sel = 2;
+            for (int i = 0; i < 3; ++i)
+            {
+                WCHAR buf[8];
+                StringCchPrintfW(buf, ARRAYSIZE(buf), L"%u", rows[i]);
+                SendMessageW(mc, CB_ADDSTRING, 0, (LPARAM)buf);
+                if (rows[i] == Global::maxCandidates) sel = i;
+            }
+            SendMessageW(mc, CB_SETCURSEL, sel, 0);
+        }
 
         HWND hk = GetDlgItem(hDlg, IDC_CMB_HOTKEY);
         SendMessageW(hk, CB_ADDSTRING, 0, (LPARAM)L"Ctrl + Space");
@@ -125,6 +146,16 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
             }
             return (INT_PTR)TRUE;
         }
+        else if (LOWORD(wParam) == IDC_BTN_EDIT_AC)
+        {
+            Settings::EditAutoCorrect();
+            return (INT_PTR)TRUE;
+        }
+        else if (LOWORD(wParam) == IDC_BTN_DATA_FOLDER)
+        {
+            Settings::OpenDataFolder();
+            return (INT_PTR)TRUE;
+        }
         else if (LOWORD(wParam) == IDC_BTN_TUTORIAL)
         {
             Settings::OpenTutorial();
@@ -175,9 +206,22 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
             if (fs >= 0 && fs < (LRESULT)ARRAYSIZE(kFontSizes)) Global::candidateFontSize = kFontSizes[fs];
 
             Global::sameKeyboardAllApps = IsDlgButtonChecked(hDlg, IDC_CHK_SAME_KB) == BST_CHECKED;
+            Global::fuzzyCorrect = IsDlgButtonChecked(hDlg, IDC_CHK_FUZZY) == BST_CHECKED;
+            Global::autoLearnWords = IsDlgButtonChecked(hDlg, IDC_CHK_AUTOLEARN) == BST_CHECKED;
+            Global::englishSuggest = IsDlgButtonChecked(hDlg, IDC_CHK_EN_SUGGEST) == BST_CHECKED;
+            Global::englishModeSuggest = IsDlgButtonChecked(hDlg, IDC_CHK_EN_MODE) == BST_CHECKED;
+            Global::banglaDigits = IsDlgButtonChecked(hDlg, IDC_CHK_BN_DIGITS) == BST_CHECKED;
+            Global::dariForPeriod = IsDlgButtonChecked(hDlg, IDC_CHK_DARI) == BST_CHECKED;
+            Global::ignoreCapsLock = IsDlgButtonChecked(hDlg, IDC_CHK_CAPS) == BST_CHECKED;
+            {
+                const DWORD rows[] = { 5, 7, 9 };
+                LRESULT mc = SendDlgItemMessageW(hDlg, IDC_CMB_MAXCAND, CB_GETCURSEL, 0, 0);
+                if (mc >= 0 && mc < 3) Global::maxCandidates = rows[mc];
+            }
 
             Settings::SaveToRegistry();
             Settings::ApplyInputScope();
+            CDictionaryLoader::GetInstance().LoadDictionary();   // pick up auto-correct edits
 
             extern BOOL UpdateProfileRegistration(REFGUID guidProfile, BOOL enable);
             UpdateProfileRegistration(Global::BornoTSFGuidProfile, showBorno);
@@ -902,7 +946,10 @@ static HMENU BuildBornoMenu()
     const UINT phon = Settings::IsPhoneticLayout(cur) ? 0 : MF_GRAYED;
     AppendMenuW(menu, MF_STRING | phon | (Global::suggestionEnabled ? MF_CHECKED : 0), MENU_ITEM_ID_SUGGEST, L"শব্দ সাজেশন (Word suggestions)");
     AppendMenuW(menu, MF_STRING | phon | (Global::learnSelections ? MF_CHECKED : 0), MENU_ITEM_ID_LEARN, L"আমার বাছাই মনে রাখো (Learn my choices)");
+    AppendMenuW(menu, MF_STRING | phon | (Global::fuzzyCorrect ? MF_CHECKED : 0), MENU_ITEM_ID_FUZZY, L"ভুল বানান ঠিক করো (Correct typos)");
     AppendMenuW(menu, MF_STRING | phon | (Global::showEnglishCandidate ? MF_CHECKED : 0), MENU_ITEM_ID_SHOW_EN, L"ইংরেজি শব্দও দেখাও (Show English word)");
+    AppendMenuW(menu, MF_STRING | phon | (Global::englishSuggest ? MF_CHECKED : 0), MENU_ITEM_ID_EN_SUGGEST, L"ইংরেজি বানান সাজেশন (English spelling)");
+    AppendMenuW(menu, MF_STRING | (Global::englishModeSuggest ? MF_CHECKED : 0), MENU_ITEM_ID_EN_MODE, L"English মোডেও সাজেশন (beta)");
     AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
 
     AppendMenuW(menu, MF_STRING, MENU_ITEM_ID_LEARN_AVRO, L"অভ্র শিখুন — পাঠ ও অনুশীলন (Learn Avro)");
@@ -997,6 +1044,18 @@ STDAPI CLangBarItemButton::OnMenuSelect(UINT wID)
             break;
         case MENU_ITEM_ID_TUTORIAL:
             Settings::OpenTutorial();
+            break;
+        case MENU_ITEM_ID_FUZZY:
+            Global::fuzzyCorrect = !Global::fuzzyCorrect;
+            Settings::SaveToRegistry();
+            break;
+        case MENU_ITEM_ID_EN_SUGGEST:
+            Global::englishSuggest = !Global::englishSuggest;
+            Settings::SaveToRegistry();
+            break;
+        case MENU_ITEM_ID_EN_MODE:
+            Global::englishModeSuggest = !Global::englishModeSuggest;
+            Settings::SaveToRegistry();
             break;
         case MENU_ITEM_ID_SAME_KB:
             Global::sameKeyboardAllApps = !Global::sameKeyboardAllApps;

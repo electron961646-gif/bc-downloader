@@ -165,8 +165,7 @@ BornoTSF* BornoTSF::GetActiveInstance() { return t_activeTSF; }
 void BornoTSF::_LoadSettings() {
     Settings::LoadFromRegistry();
     Settings::ApplyInputScope();
-    CSuggestionEngine::Instance().SetDictionaryPath(Settings::DictionaryPath());
-    CSuggestionEngine::Instance().SetUserDataPath(Settings::LearnedWordsPath());
+    Settings::ConfigureSuggestionEngine();
 }
 
 // Bangla <-> English. Called by the hotkey, the language bar button and the menu.

@@ -2,7 +2,7 @@
 ; Build: ISCC.exe installer\BornoTSF.iss   (after building Release|x64 and Release|Win32)
 
 #define AppName "BornoTSF Pro"
-#define AppVersion "2026.11.29.3"
+#define AppVersion "2026.11.29.4"
 #define AppPublisher "Codepotro (BornoTSF) + Borno Pro changes"
 #define SrcRoot ".."
 
@@ -45,6 +45,7 @@ Source: "{#SrcRoot}\Release\BornoTSF.dll"; DestDir: "{sys}"; Flags: ignoreversio
 ; Data shared by all users (ProgramData\BornoTSF)
 Source: "{#SrcRoot}\assets\entries\ac.json"; DestDir: "{commonappdata}\BornoTSF\dictionaries"; Flags: ignoreversion
 Source: "{#SrcRoot}\assets\dictionary\words.txt"; DestDir: "{commonappdata}\BornoTSF\dictionaries"; Flags: ignoreversion
+Source: "{#SrcRoot}\assets\dictionary\english.txt"; DestDir: "{commonappdata}\BornoTSF\dictionaries"; Flags: ignoreversion
 Source: "{#SrcRoot}\layoutParsers\khipro-port\bn-khipro.mim"; DestDir: "{commonappdata}\BornoTSF\layouts"; Flags: ignoreversion
 Source: "{#SrcRoot}\docs\BornoTSF-Tutorial.html"; DestDir: "{commonappdata}\BornoTSF\docs"; Flags: ignoreversion
 Source: "{#SrcRoot}\docs\Avro-Shikhun.html"; DestDir: "{commonappdata}\BornoTSF\docs"; Flags: ignoreversion
@@ -78,6 +79,7 @@ Filename: "{app}\BornoTSF-Tutorial.html"; Description: "Open the tutorial (à¦Ÿà¦
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{commonappdata}\BornoTSF\dictionaries\words.txt"
+Type: filesandordirs; Name: "{commonappdata}\BornoTSF\dictionaries\english.txt"
 Type: filesandordirs; Name: "{commonappdata}\BornoTSF\docs"
 
 [Code]

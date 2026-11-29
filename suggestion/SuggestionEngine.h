@@ -26,6 +26,16 @@ struct SuggestionResult
     std::vector<std::wstring> words;   // Bangla candidates, best first
     int selectedIndex = 0;             // index the user picked last time (or 0)
     std::wstring englishWord;          // raw typed text (shown as the "EN" candidate)
+    std::vector<std::wstring> english; // English spelling corrections / completions of the raw text
+};
+
+struct SuggestionOptions
+{
+    bool phoneticFirst = false;   // keep the layout's own output first
+    bool fuzzy = true;            // typo tolerant search when few exact matches
+    bool english = true;          // English corrections/completions for the raw text
+    size_t maxWords = 8;          // Bangla candidates
+    size_t maxEnglish = 2;        // English corrections
 };
 
 class CSuggestionEngine
@@ -38,6 +48,8 @@ public:
     // Files. Call once before use; missing files simply disable that feature.
     void SetDictionaryPath(const std::wstring& path);
     void SetUserDataPath(const std::wstring& path);   // learned choices (TSV, UTF-8)
+    void SetUserWordsPath(const std::wstring& path);  // words the user typed that the dictionary lacked
+    void SetEnglishPath(const std::wstring& path);    // English word list "word<TAB>count"
 
     // raw          : what the user typed (roman), e.g. "amarke"
     // toBangla     : the active phonetic layout's converter (Borno or Avro)
@@ -47,6 +59,17 @@ public:
     SuggestionResult Suggest(const std::wstring& raw, const Converter& toBangla,
                              const std::wstring& primary, bool phoneticFirst,
                              size_t maxWords);
+    SuggestionResult Suggest(const std::wstring& raw, const Converter& toBangla,
+                             const std::wstring& primary, const SuggestionOptions& opt);
+
+    // English spelling suggestions for a typed English word (corrections first, then completions).
+    std::vector<std::wstring> EnglishSuggest(const std::wstring& raw, size_t maxCount);
+    std::vector<std::wstring> EnglishSuggestEx(const std::wstring& raw, size_t maxCount, bool englishLikely);
+    bool IsEnglishWord(const std::wstring& raw);
+
+    // A word was committed for `raw`. Unknown Bangla words committed twice become
+    // part of the user's dictionary (if autoAdd).
+    void NoteCommitted(const std::wstring& raw, const std::wstring& word, bool autoAdd);
 
     // Remember that `word` was chosen for `raw`.
     void Learn(const std::wstring& raw, const std::wstring& word);
@@ -82,6 +105,10 @@ private:
     void SplitPadding(const std::wstring& in, std::wstring& begin, std::wstring& middle, std::wstring& end) const;
     std::wstring JoinSuffix(const std::wstring& base, const std::wstring& suffix) const;
     std::wstring LearnedFor(const std::wstring& middle);
+    std::vector<std::wstring> FuzzySearch(const std::wstring& key, const std::wstring& phon);
+    void LoadUserWords();
+    void SaveUserWords();
+    void EnsureEnglish();
 
     std::mutex _mutex;
     bool _loadTried = false;
@@ -92,7 +119,7 @@ private:
     std::unordered_map<std::wstring, Table> _tables;
     std::unordered_map<wchar_t, std::vector<std::wstring>> _prefixTables;
     std::unordered_map<std::wstring, std::wstring> _suffix;
-    std::unordered_map<std::wstring, unsigned char> _bonus;   // word frequency bonus 1..7
+    std::unordered_map<std::wstring, signed char> _bonus;     // word frequency bonus (-4..7)
     size_t _wordCount = 0;
 
     // small LRU cache of dictionary searches
@@ -100,4 +127,17 @@ private:
     std::list<std::wstring> _cacheOrder;
 
     std::unordered_map<std::wstring, std::wstring> _learned;
+
+    std::wstring _userWordsPath;
+    bool _userWordsLoaded = false;
+    std::unordered_map<std::wstring, int> _userWordCount;   // committed count
+    std::vector<std::wstring> _userWords;                   // count >= 2: searched like dictionary words
+    std::vector<std::wstring> _lastPool;                    // dictionary hits of the last Suggest
+
+    std::wstring _englishPath;
+    bool _englishTried = false;
+    std::vector<std::pair<std::string, uint32_t>> _english; // by frequency, most common first
+    std::unordered_map<std::string, uint32_t> _englishIndex;
+
+    std::unordered_map<std::wstring, std::vector<std::wstring>> _fuzzyCache;
 };

@@ -32,12 +32,12 @@ public:
     void Hide();
     BOOL IsVisible() const { return _visible; }
 
-    void SetCandidates(const std::vector<std::wstring>& candidates, int selectedIndex = 0, int englishIndex = -1);
+    void SetCandidates(const std::vector<std::wstring>& candidates, int selectedIndex = 0, unsigned englishMask = 0);
     void ClearCandidates();
     void SetSelectedIndex(int index);
     int GetSelectedIndex() const { return _selectedIndex; }
     int GetDefaultIndex() const { return _defaultIndex; }
-    int GetEnglishIndex() const { return _englishIndex; }
+    bool IsEnglish(int index) const { return index >= 0 && index < 32 && (_englishMask & (1u << index)) != 0; }
     size_t GetCandidateCount() const { return _candidates.size(); }
     std::wstring GetCandidate(size_t index) const;
 
@@ -71,7 +71,7 @@ private:
     std::vector<std::wstring> _candidates;
     int _selectedIndex;
     int _defaultIndex;
-    int _englishIndex;
+    unsigned _englishMask;
     int _hoverIndex;
     bool _visible;
     bool _trackingMouse;

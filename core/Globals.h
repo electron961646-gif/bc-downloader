@@ -43,7 +43,15 @@ extern BOOL showEnglishCandidate;   // offer the typed English word in the list
 extern BOOL phoneticFirst;          // keep the layout's own output first
 extern DWORD candidateTheme;        // 0 = follow Windows, 1 = light, 2 = dark
 extern DWORD toggleHotkey;          // 0 = Ctrl+Space, 1 = F12, 2 = Ctrl+Alt+B, 3 = Shift+Space
-extern BOOL sameKeyboardAllApps;    // keep the chosen keyboard when switching/opening apps
+extern BOOL sameKeyboardAllApps;
+extern BOOL englishSuggest;         // English spelling suggestions next to Bangla words
+extern BOOL fuzzyCorrect;           // typo tolerant Bangla suggestions
+extern BOOL autoLearnWords;         // unknown words typed twice join the user's dictionary
+extern BOOL englishModeSuggest;     // spelling suggestions while in English mode (beta)
+extern BOOL ignoreCapsLock;         // Caps Lock does not change phonetic letters
+extern BOOL banglaDigits;           // 1 -> ১ in phonetic layouts
+extern BOOL dariForPeriod;          // . -> । in phonetic layouts
+extern DWORD maxCandidates;         // rows in the suggestion window (5..9)    // keep the chosen keyboard when switching/opening apps
 extern DWORD candidateFontSize;     // candidate text size in points (12..28)
 extern BOOL candidateUserMoved;     // user moved the highlight (arrows/mouse) in this word
 

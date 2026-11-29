@@ -15,6 +15,7 @@
 #include <cstring>
 #include <cwchar>
 #include <cwctype>
+#include <tuple>
 
 #include <boost/regex.hpp>
 
@@ -114,6 +115,64 @@ size_t Levenshtein(const std::wstring& a, const std::wstring& b)
         std::swap(prev, cur);
     }
     return prev[m];
+}
+
+// Bounded edit distance with transpositions (OSA). Returns maxd+1 when above maxd.
+template <typename S>
+size_t BoundedDistance(const S& a, const S& b, size_t maxd)
+{
+    const size_t n = a.size(), m = b.size();
+    if ((n > m ? n - m : m - n) > maxd) return maxd + 1;
+    std::vector<size_t> p2(m + 1), p1(m + 1), cur(m + 1);
+    for (size_t j = 0; j <= m; ++j) p1[j] = j;
+    for (size_t i = 1; i <= n; ++i)
+    {
+        cur[0] = i;
+        size_t rowMin = cur[0];
+        for (size_t j = 1; j <= m; ++j)
+        {
+            size_t cost = (a[i - 1] == b[j - 1]) ? 0 : 1;
+            size_t v = std::min({ p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + cost });
+            if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) v = std::min(v, p2[j - 2] + 1);
+            cur[j] = v;
+            rowMin = std::min(rowMin, v);
+        }
+        if (rowMin > maxd) return maxd + 1;
+        std::swap(p2, p1);
+        std::swap(p1, cur);
+    }
+    return p1[m];
+}
+
+// Fold Bangla letters that phonetic typists confuse into one class (শ/ষ/স, ন/ণ, ি/ী, ...)
+std::wstring Fold(const wchar_t* b, const wchar_t* e)
+{
+    std::wstring r;
+    r.reserve(e - b);
+    for (const wchar_t* p = b; p < e; ++p)
+    {
+        wchar_t c = *p;
+        switch (c)
+        {
+        case 0x09CD: case 0x200C: case 0x200D: case 0x0981: case 0x09BC: case 0x09CB: continue; // ্ ZWNJ ZWJ ঁ ় ো
+        case 0x09B6: case 0x09B7: c = 0x09B8; break;   // শ ষ -> স
+        case 0x09A3: c = 0x09A8; break;                // ণ -> ন
+        case 0x09C0: c = 0x09BF; break;                // ী -> ি
+        case 0x0988: c = 0x0987; break;                // ঈ -> ই
+        case 0x09C2: c = 0x09C1; break;                // ূ -> ু
+        case 0x098A: c = 0x0989; break;                // ঊ -> উ
+        case 0x09AF: c = 0x099C; break;                // য -> জ
+        case 0x09DC: case 0x09DD: c = 0x09B0; break;   // ড় ঢ় -> র
+        case 0x0999: c = 0x0982; break;                // ঙ -> ং
+        case 0x09CE: c = 0x09A4; break;                // ৎ -> ত
+        case 0x099F: c = 0x09A4; break;                // ট -> ত
+        case 0x09A0: c = 0x09A5; break;                // ঠ -> থ
+        case 0x09A1: c = 0x09A6; break;                // ড -> দ
+        case 0x09A2: c = 0x09A7; break;                // ঢ -> ধ
+        }
+        r.push_back(c);
+    }
+    return r;
 }
 
 // ---- UTF-8 helpers (wchar_t may be UTF-16 on Windows or UTF-32 elsewhere) ----
@@ -270,6 +329,26 @@ void CSuggestionEngine::SetDictionaryPath(const std::wstring& path)
     }
 }
 
+void CSuggestionEngine::SetUserWordsPath(const std::wstring& path)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    if (path != _userWordsPath)
+    {
+        _userWordsPath = path;
+        _userWordsLoaded = false;
+    }
+}
+
+void CSuggestionEngine::SetEnglishPath(const std::wstring& path)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    if (path != _englishPath)
+    {
+        _englishPath = path;
+        _englishTried = false;
+    }
+}
+
 void CSuggestionEngine::SetUserDataPath(const std::wstring& path)
 {
     std::lock_guard<std::mutex> lock(_mutex);
@@ -306,6 +385,203 @@ void CSuggestionEngine::EnsureLoaded()
         _userLoaded = true;
         LoadUserData();
     }
+    if (!_userWordsLoaded)
+    {
+        _userWordsLoaded = true;
+        LoadUserWords();
+    }
+}
+
+void CSuggestionEngine::LoadUserWords()
+{
+    _userWordCount.clear();
+    _userWords.clear();
+    if (_userWordsPath.empty()) return;
+    std::string data;
+    if (!ReadWholeFile(_userWordsPath, data)) return;
+    std::wstring all = FromUtf8(data.data(), data.size());
+    size_t pos = 0;
+    while (pos < all.size())
+    {
+        size_t nl = all.find(L'\n', pos);
+        if (nl == std::wstring::npos) nl = all.size();
+        std::wstring line = all.substr(pos, nl - pos);
+        if (!line.empty() && line.back() == L'\r') line.pop_back();
+        if (!line.empty() && line[0] != L'#')
+        {
+            size_t tab = line.find(L'\t');
+            std::wstring w = line.substr(0, tab);
+            int c = (tab == std::wstring::npos) ? 2 : (int)wcstol(line.c_str() + tab + 1, nullptr, 10);
+            if (!w.empty())
+            {
+                _userWordCount[w] = c;
+                if (c >= 2) _userWords.push_back(w);
+            }
+        }
+        pos = nl + 1;
+    }
+}
+
+void CSuggestionEngine::SaveUserWords()
+{
+    if (_userWordsPath.empty()) return;
+    EnsureParentDir(_userWordsPath);
+    FILE* f = OpenFile(_userWordsPath, "wb");
+    if (!f) return;
+    std::string head = "# BornoTSF user words: word<TAB>times typed (2+ = suggested). Edit or delete lines freely.\n";
+    fwrite(head.data(), 1, head.size(), f);
+    for (const auto& kv : _userWordCount)
+    {
+        std::string line = ToUtf8(kv.first) + "\t" + std::to_string(kv.second) + "\n";
+        fwrite(line.data(), 1, line.size(), f);
+    }
+    fclose(f);
+}
+
+void CSuggestionEngine::EnsureEnglish()
+{
+    if (_englishTried) return;
+    _englishTried = true;
+    _english.clear();
+    _englishIndex.clear();
+    std::string data;
+    if (_englishPath.empty() || !ReadWholeFile(_englishPath, data)) return;
+    size_t pos = 0;
+    while (pos < data.size())
+    {
+        size_t nl = data.find('\n', pos);
+        if (nl == std::string::npos) nl = data.size();
+        size_t end = nl;
+        if (end > pos && data[end - 1] == '\r') --end;
+        if (end > pos && data[pos] != '#')
+        {
+            size_t tab = data.find('\t', pos);
+            if (tab != std::string::npos && tab < end)
+            {
+                std::string w = data.substr(pos, tab - pos);
+                uint32_t c = (uint32_t)strtoul(data.substr(tab + 1, end - tab - 1).c_str(), nullptr, 10);
+                _englishIndex[w] = c;
+                _english.emplace_back(std::move(w), c);
+            }
+        }
+        pos = nl + 1;
+    }
+}
+
+static bool IsAsciiWord(const std::wstring& w)
+{
+    if (w.size() < 2) return false;
+    for (wchar_t c : w)
+    {
+        if (!((c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || c == L'\'')) return false;
+    }
+    return true;
+}
+
+bool CSuggestionEngine::IsEnglishWord(const std::wstring& raw)
+{
+    if (!IsAsciiWord(raw)) return false;
+    std::lock_guard<std::mutex> lock(_mutex);
+    EnsureEnglish();
+    std::string low;
+    for (wchar_t c : raw) low.push_back((char)towlower(c));
+    auto it = _englishIndex.find(low);
+    return it != _englishIndex.end() && it->second >= 200;
+}
+
+std::vector<std::wstring> CSuggestionEngine::EnglishSuggest(const std::wstring& raw, size_t maxCount)
+{
+    return EnglishSuggestEx(raw, maxCount, true);
+}
+
+// englishLikely: the text probably is English (no Bangla dictionary match, or English mode).
+std::vector<std::wstring> CSuggestionEngine::EnglishSuggestEx(const std::wstring& raw, size_t maxCount, bool englishLikely)
+{
+    std::vector<std::wstring> out;
+    if (!IsAsciiWord(raw) || maxCount == 0) return out;
+    std::lock_guard<std::mutex> lock(_mutex);
+    EnsureEnglish();
+    if (_english.empty()) return out;
+
+    std::string low;
+    for (wchar_t c : raw) low.push_back((char)towlower(c));
+    auto self = _englishIndex.find(low);
+    const uint32_t selfCount = self == _englishIndex.end() ? 0 : self->second;
+    const bool capital = raw[0] >= L'A' && raw[0] <= L'Z';
+
+    std::vector<std::string> picks;
+    // spelling corrections: closest words, most common first. A correction must be far
+    // more common than what was typed ("helo" -> "hello", but "kale" stays "kale").
+    {
+        const size_t maxd = low.size() <= 4 ? 1 : 2;
+        std::vector<std::tuple<size_t, uint32_t, const std::string*>> found;
+        for (const auto& e : _english)
+        {
+            const std::string& w = e.first;
+            if (w == low) continue;
+            if (w.size() + maxd < low.size() || w.size() > low.size() + maxd) continue;
+            if (w[0] != low[0] && low.size() <= 5) continue;
+            size_t d = BoundedDistance(low, w, maxd);
+            if (d > maxd) continue;
+            if (e.second < (uint64_t)selfCount * 30 + 50) continue;
+            if (!englishLikely && (d > 1 || e.second < 100000)) continue;
+            found.emplace_back(d, e.second, &w);
+        }
+        std::stable_sort(found.begin(), found.end(), [](const auto& x, const auto& y) {
+            if (std::get<0>(x) != std::get<0>(y)) return std::get<0>(x) < std::get<0>(y);
+            return std::get<1>(x) > std::get<1>(y);
+        });
+        for (const auto& f : found)
+        {
+            if (picks.size() >= maxCount) break;
+            picks.push_back(*std::get<2>(f));
+        }
+    }
+    // completions ("beautif" -> beautiful) only when the text looks English
+    if (englishLikely && low.size() >= 4)
+    {
+        for (const auto& e : _english)
+        {
+            if (picks.size() >= maxCount) break;
+            if (e.first.size() > low.size() && e.first.compare(0, low.size(), low) == 0 &&
+                std::find(picks.begin(), picks.end(), e.first) == picks.end())
+            {
+                picks.push_back(e.first);
+            }
+        }
+    }
+    for (auto& w : picks)
+    {
+        std::wstring ww(w.begin(), w.end());
+        if (capital && !ww.empty()) ww[0] = (wchar_t)towupper(ww[0]);
+        out.push_back(ww);
+    }
+    return out;
+}
+
+void CSuggestionEngine::NoteCommitted(const std::wstring& raw, const std::wstring& word, bool autoAdd)
+{
+    (void)raw;
+    if (!autoAdd || word.size() < 2) return;
+    for (wchar_t c : word)
+    {
+        if (!((c >= 0x0980 && c <= 0x09FF) || c == 0x200C || c == 0x200D)) return;   // Bangla letters only
+        if (c >= 0x09E6 && c <= 0x09EF) return;                                      // no numbers
+    }
+    std::lock_guard<std::mutex> lock(_mutex);
+    EnsureLoaded();
+    if (std::find(_lastPool.begin(), _lastPool.end(), word) != _lastPool.end()) return;   // already a dictionary word
+    if (_bonus.count(word) && _bonus[word] > 0) return;                                  // a known frequent word
+    int& c = _userWordCount[word];
+    ++c;
+    if (c == 2)
+    {
+        _userWords.push_back(word);
+        _cache.clear();
+        _cacheOrder.clear();
+        _fuzzyCache.clear();
+    }
+    SaveUserWords();
 }
 
 void CSuggestionEngine::LoadDictionaryFile()
@@ -352,7 +628,7 @@ void CSuggestionEngine::LoadDictionaryFile()
                 if (wordEnd < end)
                 {
                     int b = atoi(std::string(data.data() + wordEnd + 1, end - wordEnd - 1).c_str());
-                    if (b > 0) _bonus[w] = (unsigned char)std::min(b, 9);
+                    if (b != 0) _bonus[w] = (signed char)std::max(-9, std::min(b, 9));
                 }
                 if (current)
                 {
@@ -554,7 +830,21 @@ const std::vector<std::wstring>& CSuggestionEngine::CachedSearch(const std::wstr
             }
         }
     }
-
+    if (!key.empty() && !_userWords.empty())
+    {
+        try
+        {
+            boost::wregex rx(BuildRegex(key), boost::regex::perl);
+            for (const auto& w : _userWords)
+            {
+                if (boost::regex_match(w, rx) && std::find(result.begin(), result.end(), w) == result.end())
+                    result.push_back(w);
+            }
+        }
+        catch (...)
+        {
+        }
+    }
     // LRU bookkeeping
     if (_cacheOrder.size() >= 256)
     {
@@ -610,6 +900,65 @@ SuggestionResult CSuggestionEngine::Suggest(const std::wstring& raw, const Conve
                                             const std::wstring& primary, bool phoneticFirst,
                                             size_t maxWords)
 {
+    SuggestionOptions opt;
+    opt.phoneticFirst = phoneticFirst;
+    opt.maxWords = maxWords;
+    opt.english = false;
+    return Suggest(raw, toBangla, primary, opt);
+}
+
+std::vector<std::wstring> CSuggestionEngine::FuzzySearch(const std::wstring& key, const std::wstring& phon)
+{
+    auto hit = _fuzzyCache.find(key);
+    if (hit != _fuzzyCache.end()) return hit->second;
+
+    std::vector<std::wstring> out;
+    const std::wstring target = Fold(phon.data(), phon.data() + phon.size());
+    if (target.size() >= 3 && !key.empty())
+    {
+        const size_t maxd = target.size() <= 5 ? 1 : 2;
+        std::vector<std::tuple<size_t, int, std::wstring>> found;
+        auto consider = [&](const wchar_t* b, const wchar_t* e) {
+            size_t len = (size_t)(e - b);
+            if (len + maxd + 3 < target.size() || len > target.size() + maxd + 4) return;
+            std::wstring f = Fold(b, e);
+            size_t d = BoundedDistance(f, target, maxd);
+            if (d <= maxd)
+            {
+                std::wstring w(b, e);
+                found.emplace_back(d, -Bonus(w), std::move(w));
+            }
+        };
+        auto pt = _prefixTables.find(key[0]);
+        if (pt != _prefixTables.end())
+        {
+            for (const auto& tableName : pt->second)
+            {
+                auto t = _tables.find(tableName);
+                if (t == _tables.end()) continue;
+                const Table& tab = t->second;
+                const wchar_t* base = tab.buf.data();
+                for (size_t i = 0; i < tab.Count(); ++i) consider(base + tab.offs[i], base + tab.offs[i + 1]);
+            }
+        }
+        for (const auto& w : _userWords) consider(w.data(), w.data() + w.size());
+        std::sort(found.begin(), found.end());
+        for (auto& f : found)
+        {
+            if (out.size() >= 5) break;
+            if (std::find(out.begin(), out.end(), std::get<2>(f)) == out.end()) out.push_back(std::get<2>(f));
+        }
+    }
+    if (_fuzzyCache.size() > 256) _fuzzyCache.clear();
+    _fuzzyCache[key] = out;
+    return out;
+}
+
+SuggestionResult CSuggestionEngine::Suggest(const std::wstring& raw, const Converter& toBangla,
+                                            const std::wstring& primary, const SuggestionOptions& opt)
+{
+    const bool phoneticFirst = opt.phoneticFirst;
+    const size_t maxWords = opt.maxWords;
     SuggestionResult res;
     res.englishWord = raw;
 
@@ -627,13 +976,14 @@ SuggestionResult CSuggestionEngine::Suggest(const std::wstring& raw, const Conve
     const std::wstring phon = toBangla(middle);
     const std::wstring fullPhon = bBegin + phon + bEnd;
 
-    std::lock_guard<std::mutex> lock(_mutex);
+    std::unique_lock<std::mutex> lock(_mutex);
     EnsureLoaded();
 
     const std::wstring key = Lower(middle);
 
-    // Dictionary words for the whole middle part
-    std::vector<std::wstring> pool = CachedSearch(key);
+    // Dictionary words for the whole middle part (one letter matches too much to be useful)
+    std::vector<std::wstring> pool;
+    if (key.size() >= 2) pool = CachedSearch(key);
 
     // Words built from a dictionary base + a Bangla suffix (amar + ke -> আমারকে)
     if (key.size() >= 3)
@@ -665,6 +1015,17 @@ SuggestionResult CSuggestionEngine::Suggest(const std::wstring& raw, const Conve
         }
     }
 
+    _lastPool = pool;
+
+    // Typo tolerant fallback: "bangldesh" -> বাংলাদেশ, "porisrom" -> পরিশ্রম
+    std::vector<std::wstring> fuzzy;
+    if (opt.fuzzy && pool.size() < 3 && key.size() >= 4)
+    {
+        fuzzy = FuzzySearch(key, phon);
+        for (const auto& w : fuzzy)
+            if (std::find(pool.begin(), pool.end(), w) == pool.end()) pool.push_back(w);
+    }
+
     // Rank by closeness to the phonetic output
     std::vector<std::pair<long, std::wstring>> ranked;
     ranked.reserve(pool.size());
@@ -684,22 +1045,31 @@ SuggestionResult CSuggestionEngine::Suggest(const std::wstring& raw, const Conve
     };
     long phonVirama = 0;
     const std::wstring phonStripped = strip(phon, phonVirama);
+    const std::wstring phonFolded = Fold(phon.data(), phon.data() + phon.size());
 
     for (const auto& w : pool)
     {
         // closeness to what was typed, minus a bonus for common words
         long wVirama = 0;
         const std::wstring ws = strip(w, wVirama);
-        long d = (long)Levenshtein(phonStripped, ws) * 4
+        // letters phonetic typists mix up (স/শ/ষ, ি/ী, ত/ট, জ/য ...) cost 1, other changes 4
+        const long rawLev = (long)Levenshtein(phonStripped, ws);
+        const long lev = (long)Levenshtein(phonFolded, Fold(w.data(), w.data() + w.size()));
+        long d = lev * 4 + std::max(0L, rawLev - lev)
                + std::labs(wVirama - phonVirama)
                + std::labs((long)ws.size() - (long)phonStripped.size());
-        d -= Bonus(w);
+        // a common word may beat an exact-but-rare spelling, but only by so much
+        const int bonus = Bonus(w);
+        d -= (lev == 0) ? bonus : std::min(bonus, 3);
         // an independent vowel right after a consonant (e.g. "ভএল") is rarely intended
         for (size_t k = 1; k < w.size(); ++k)
         {
             wchar_t c = w[k], p = w[k - 1];
             if (c >= 0x0985 && c <= 0x0994 && p >= 0x0995 && p <= 0x09B9) d += 2;
         }
+        // fuzzy (typo) matches only when nothing typed matches better
+        if (std::find(fuzzy.begin(), fuzzy.end(), w) != fuzzy.end() &&
+            std::find(_lastPool.begin(), _lastPool.end(), w) == _lastPool.end()) d += 3;
         ranked.emplace_back(d, w);
     }
     std::stable_sort(ranked.begin(), ranked.end(), [this](const auto& a, const auto& b) {
@@ -751,6 +1121,22 @@ SuggestionResult CSuggestionEngine::Suggest(const std::wstring& raw, const Conve
         else
         {
             res.selectedIndex = (int)(it - res.words.begin());
+        }
+    }
+
+    if (opt.english && opt.maxEnglish > 0)
+    {
+        // EnglishSuggest takes the lock itself
+        // English is likely when no Bangla dictionary word matched what was typed
+        const bool englishLikely = _lastPool.empty();
+        int topBonus = 0;
+        for (const auto& w : _lastPool) topBonus = std::max(topBonus, Bonus(w));
+        // a very common Bangla word ("ami" = আমি) is not an English typo
+        if (englishLikely || topBonus < 4)
+        {
+            lock.unlock();
+            res.english = EnglishSuggestEx(raw, opt.maxEnglish, englishLikely);
+            lock.lock();
         }
     }
 

@@ -46,6 +46,8 @@ public:
     const WCHAR* GetVirtualKeys() { return _keystrokeBuffer.Get(); } 
 
     std::wstring ApplyAllRules(const std::wstring &input);
+
+    std::wstring ApplyLayoutRules(const std::wstring& input);
     std::wstring ApplyRulesWithoutAutoCorrect(const std::wstring &input);
     std::wstring StringToWstring(const std::string &str, UINT codePage);
     std::wstring WstringToString(const WCHAR *ptr, size_t len);

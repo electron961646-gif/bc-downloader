@@ -74,9 +74,52 @@ def main(data, root):
             b = max(1, min(7, int(round(math.log10(c) * 1.6))))
             freq[parts[0]] = max(freq.get(parts[0], 0), b)
     used = set()
+    bnre = re.compile('^[\u0980-\u09FF\u200C\u200D]+$')
+    # ---- extra Bangla vocabulary: Hunspell bn_BD stems + frequent inflected forms ----
+    extra = set()
+    fcount = {}
+    hunspell = set()
+    hpath = os.path.join(root, 'third_party_data', 'hunspell_bn_BD.dic')
+    if os.path.exists(hpath):
+        for i, line in enumerate(open(hpath, encoding='utf-8')):
+            if i == 0: continue
+            w = line.split('/')[0].strip()
+            if w and bnre.match(w): extra.add(w); hunspell.add(w)
+    fpath2 = os.path.join(root, 'third_party_data', 'bn_full.txt')
+    if os.path.exists(fpath2):
+        for line in open(fpath2, encoding='utf-8'):
+            parts = line.split()
+            if len(parts) == 2 and bnre.match(parts[0]) and int(parts[1]) >= 2:
+                extra.add(parts[0])
+                fcount[parts[0]] = int(parts[1])
+    known = set(w for t in d for w in d[t])
+    extra = set(w for w in extra if w not in known and w[0] not in '\u09BE\u09BF\u09C0\u09C1\u09C2\u09C3\u09C4\u09C7\u09C8\u09CB\u09CC\u09CD\u0981\u0982\u0983\u09BC\u200C\u200D')
+    # Words only seen in the frequency list (not in any dictionary) may be misspellings:
+    # give them a negative bonus so a real dictionary word with a near spelling wins.
+    for w in extra:
+        if w in hunspell: continue
+        c = fcount.get(w, 0)
+        if c: freq[w] = max(-4, min(7, int(round(math.log10(c) * 1.6))) - 4) or -1
+    # put each new word into the table that holds most dictionary words with the same start
+    from collections import Counter, defaultdict
+    pref = defaultdict(Counter)
+    for t in d:
+        for w in d[t]:
+            for k in (1, 2, 3):
+                if len(w) >= k: pref[w[:k]][t] += 1
+    added = defaultdict(list)
+    for w in sorted(extra):
+        t = None
+        for k in (3, 2, 1):
+            if len(w) >= k and w[:k] in pref:
+                t = pref[w[:k]].most_common(1)[0][0]; break
+        if t: added[t].append(w)
+    for t, ws in added.items(): d[t] = list(d[t]) + ws
+    print('extra words', sum(len(v) for v in added.values()))
     n = 0
     with open(os.path.join(root, 'assets', 'dictionary', 'words.txt'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write('# BornoTSF Bangla word list (Avro dictionary via OpenBangla Keyboard, MPL-2.0/GPL-3.0)\n')
+        f.write('# BornoTSF Bangla word list: Avro dictionary (OpenBangla, MPL-2.0/GPL-3.0) + Hunspell bn_BD (GPL-2.0+)\n')
+        f.write('# + frequent forms from FrequencyWords (CC BY-SA 4.0). "word<TAB>bonus" = frequency bonus.\n')
         for t in sorted(d):
             f.write('@%s\n' % t)
             seen = set()
@@ -88,11 +131,24 @@ def main(data, root):
                         used.add(w); f.write('%s\t%d\n' % (w, freq[w]))
                     else:
                         f.write(w + '\n')
-        # frequent words that are not in the dictionary (inflected forms etc.):
-        # used only for ranking, never searched directly
+        # frequent words that are not in the word list: used only for ranking
         f.write('@~freq\n')
         for w, b in freq.items():
             if w not in used: f.write('%s\t%d\n' % (w, b))
+    # ---- English words for spelling suggestions (FrequencyWords en_50k, CC BY-SA 4.0) ----
+    epath = os.path.join(root, 'third_party_data', 'en_50k.txt')
+    if os.path.exists(epath):
+        ne = 0
+        with open(os.path.join(root, 'assets', 'dictionary', 'english.txt'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write('# English words + frequency (FrequencyWords en_50k, CC BY-SA 4.0)\n')
+            for line in open(epath, encoding='utf-8'):
+                parts = line.split()
+                if len(parts) != 2: continue
+                w, c = parts[0], int(parts[1])
+                if not re.match("^[a-z][a-z']*$", w) or c < 20: continue
+                if len(w) == 1 and w not in ('a', 'i'): continue
+                f.write('%s\t%d\n' % (w, c)); ne += 1
+        print('english', ne)
     print('freq', len(freq));print('patterns', len(pats), 'rules', len(rules), 'matches', len(matches), 'suffixes', len(suf), 'words', n)
 
 if __name__ == '__main__':

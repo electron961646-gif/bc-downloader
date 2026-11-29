@@ -229,6 +229,25 @@ WCHAR CCompositionProcessorEngine::GetVirtualKey(DWORD_PTR dwIndex) {
 }
 
 std::wstring CCompositionProcessorEngine::ApplyAllRules(const std::wstring &input) {
+  // English mode with spelling suggestions: the typed letters are the text
+  if (!Global::isImeEnabled) return input;
+
+  std::wstring output = ApplyLayoutRules(input);
+
+  // number / full-stop preferences for the phonetic and compositional layouts
+  if (Global::currentLayout == BORNO_PHONETIC || Global::currentLayout == BORNO_AVRO ||
+      Global::currentLayout == BORNO_KHIPRO) {
+    if (!Global::banglaDigits) {
+      for (auto &c : output) if (c >= 0x09E6 && c <= 0x09EF) c = (wchar_t)(L'0' + (c - 0x09E6));
+    }
+    if (!Global::dariForPeriod) {
+      for (auto &c : output) if (c == 0x0964) c = L'.';
+    }
+  }
+  return output;
+}
+
+std::wstring CCompositionProcessorEngine::ApplyLayoutRules(const std::wstring &input) {
   std::wstring output = input;
   std::string utf8Input = WstringToString(input, CP_UTF8);
 
@@ -653,8 +672,7 @@ void CCompositionProcessorEngine::SetupPreserved(_In_ ITfThreadMgr *pThreadMgr, 
 void CCompositionProcessorEngine::SetupConfiguration() { // load the ac.json
   CDictionaryLoader::GetInstance().LoadDictionary();
   // the word list itself is loaded lazily on the first phonetic keystroke
-  CSuggestionEngine::Instance().SetDictionaryPath(Settings::DictionaryPath());
-  CSuggestionEngine::Instance().SetUserDataPath(Settings::LearnedWordsPath());
+  Settings::ConfigureSuggestionEngine();
 }
 
 void CCompositionProcessorEngine::SetupLanguageBar(

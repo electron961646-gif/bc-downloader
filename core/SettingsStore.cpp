@@ -6,6 +6,7 @@
 #include "Globals.h"
 #include "Settings.h"
 #include "RegKey.h"
+#include "../suggestion/SuggestionEngine.h"
 
 #include <ShlObj.h>
 #include <shellapi.h>
@@ -68,6 +69,14 @@ void LoadFromRegistry()
     Global::toggleHotkey         = Clamp(ReadDword(key, L"ToggleHotkey", 0), 0, 3);
     Global::candidateFontSize    = Clamp(ReadDword(key, L"CandidateFontSize", 16), 12, 28);
     Global::sameKeyboardAllApps  = ReadDword(key, L"SameKeyboardAllApps", 1) != 0;
+    Global::englishSuggest       = ReadDword(key, L"EnglishSuggestions", 1) != 0;
+    Global::fuzzyCorrect         = ReadDword(key, L"FuzzyCorrection", 1) != 0;
+    Global::autoLearnWords       = ReadDword(key, L"AutoLearnWords", 1) != 0;
+    Global::englishModeSuggest   = ReadDword(key, L"EnglishModeSuggest", 0) != 0;
+    Global::ignoreCapsLock       = ReadDword(key, L"IgnoreCapsLock", 1) != 0;
+    Global::banglaDigits         = ReadDword(key, L"BanglaDigits", 1) != 0;
+    Global::dariForPeriod        = ReadDword(key, L"DariForPeriod", 1) != 0;
+    Global::maxCandidates        = Clamp(ReadDword(key, L"MaxCandidates", 9), 5, 9);
     Global::isImeEnabled         = ReadDword(key, L"BanglaMode", 1) != 0;
 }
 
@@ -86,6 +95,14 @@ void SaveToRegistry()
     key.SetDWORDValue(L"ToggleHotkey", Global::toggleHotkey);
     key.SetDWORDValue(L"CandidateFontSize", Global::candidateFontSize);
     key.SetDWORDValue(L"SameKeyboardAllApps", Global::sameKeyboardAllApps ? 1 : 0);
+    key.SetDWORDValue(L"EnglishSuggestions", Global::englishSuggest ? 1 : 0);
+    key.SetDWORDValue(L"FuzzyCorrection", Global::fuzzyCorrect ? 1 : 0);
+    key.SetDWORDValue(L"AutoLearnWords", Global::autoLearnWords ? 1 : 0);
+    key.SetDWORDValue(L"EnglishModeSuggest", Global::englishModeSuggest ? 1 : 0);
+    key.SetDWORDValue(L"IgnoreCapsLock", Global::ignoreCapsLock ? 1 : 0);
+    key.SetDWORDValue(L"BanglaDigits", Global::banglaDigits ? 1 : 0);
+    key.SetDWORDValue(L"DariForPeriod", Global::dariForPeriod ? 1 : 0);
+    key.SetDWORDValue(L"MaxCandidates", Global::maxCandidates);
 }
 
 #ifndef SPI_GETTHREADLOCALINPUTSETTINGS
@@ -134,6 +151,44 @@ std::wstring DictionaryPath()
 }
 
 std::wstring LearnedWordsPath() { return UserDir() + L"\\learned-words.tsv"; }
+std::wstring UserWordsPath() { return UserDir() + L"\\user-words.txt"; }
+
+std::wstring EnglishWordsPath()
+{
+    std::wstring user = UserDir() + L"\\dictionaries\\english.txt";
+    if (FileExists(user)) return user;
+    return DataDir() + L"\\dictionaries\\english.txt";
+}
+
+std::wstring UserAutoCorrectPath() { return UserDir() + L"\\dictionaries\\ac.json"; }
+
+void ConfigureSuggestionEngine()
+{
+    CSuggestionEngine& e = CSuggestionEngine::Instance();
+    e.SetDictionaryPath(DictionaryPath());
+    e.SetUserDataPath(LearnedWordsPath());
+    e.SetUserWordsPath(UserWordsPath());
+    e.SetEnglishPath(EnglishWordsPath());
+}
+
+// Opens the user's auto-correct list in Notepad (copying the shared one first if needed).
+void EditAutoCorrect()
+{
+    std::wstring user = UserAutoCorrectPath();
+    if (!FileExists(user))
+    {
+        CreateDirectoryW(UserDir().c_str(), NULL);
+        CreateDirectoryW((UserDir() + L"\\dictionaries").c_str(), NULL);
+        CopyFileW((DataDir() + L"\\dictionaries\\ac.json").c_str(), user.c_str(), TRUE);
+    }
+    ShellExecuteW(NULL, L"open", L"notepad.exe", (L"\"" + user + L"\"").c_str(), NULL, SW_SHOWNORMAL);
+}
+
+void OpenDataFolder()
+{
+    CreateDirectoryW(UserDir().c_str(), NULL);
+    ShellExecuteW(NULL, L"explore", UserDir().c_str(), NULL, NULL, SW_SHOWNORMAL);
+}
 
 std::wstring TutorialPath()
 {

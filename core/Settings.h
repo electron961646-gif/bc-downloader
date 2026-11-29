@@ -92,6 +92,11 @@ std::wstring UserDir();           // %APPDATA%\BornoTSF
 std::wstring DictionaryPath();    // words.txt (user copy wins over ProgramData)
 std::wstring LearnedWordsPath();  // %APPDATA%\BornoTSF\learned-words.tsv
 std::wstring TutorialPath();      // local tutorial HTML (empty if not installed)
+std::wstring UserWordsPath();     // %APPDATA%\\BornoTSF\\user-words.txt
+std::wstring EnglishWordsPath();  // english.txt
+void ConfigureSuggestionEngine(); // point the engine at all its files
+void EditAutoCorrect();
+void OpenDataFolder();
 
 // Windows "Let me use a different input method for each app window": when
 // sameKeyboardAllApps is on we turn it off, so a new tab/app keeps the keyboard
