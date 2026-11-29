@@ -1,0 +1,142 @@
+
+  ActiveLanguageProfileNotifySink.cpp
+  BornoTSF.cpp
+  BornoTSFBaseStructure.cpp
+  Compartment.cpp
+  Composition.cpp
+  CompositionProcessorEngine.cpp
+  DisplayAttribute.cpp
+  DisplayAttributeInfo.cpp
+  DisplayAttributeProvider.cpp
+  DllMain.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/ActiveLanguageProfileNotifySink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'core/BornoTSF.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(120,33): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/ActiveLanguageProfileNotifySink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(120,33): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'core/BornoTSF.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(673,26): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/ActiveLanguageProfileNotifySink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(673,26): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'core/BornoTSF.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1756,27): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/ActiveLanguageProfileNotifySink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1756,27): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'core/BornoTSF.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/Composition.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(120,33): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/Composition.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(673,26): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/Composition.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/CompositionProcessorEngine.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1756,27): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/Composition.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(120,33): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/CompositionProcessorEngine.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(673,26): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/CompositionProcessorEngine.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1756,27): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/CompositionProcessorEngine.cpp')
+  
+  EditSession.cpp
+  EndComposition.cpp
+  EnumDisplayAttributeInfo.cpp
+  FunctionProviderSink.cpp
+  Globals.cpp
+  KeyEventSink.cpp
+  KeyHandler.cpp
+  KeyHandlerEditSession.cpp
+  KeyStateCategory.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyEventSink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandler.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(120,33): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyEventSink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(120,33): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandler.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(673,26): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyEventSink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(673,26): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandler.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1756,27): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyEventSink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1756,27): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandler.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandlerEditSession.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(120,33): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandlerEditSession.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(673,26): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandlerEditSession.cpp')
+  
+  LanguageBar.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1756,27): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandlerEditSession.cpp')
+  
+  Register.cpp
+  RegKey.cpp
+  DictionaryLoader.cpp
+  CandidateWindow.cpp
+  Server.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/LanguageBar.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(120,33): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/LanguageBar.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(673,26): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/LanguageBar.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1756,27): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/LanguageBar.cpp')
+  
+  StartComposition.cpp
+  TextEditSink.cpp
+  TfInputProcessorProfile.cpp
+  ThreadFocusSink.cpp
+  ThreadMgrEventSink.cpp
+  SuggestionEngine.cpp
+  PredictionEngine.cpp
+  SettingsStore.cpp
+  Khipro.cpp
+  National.cpp
+  Probhat.cpp
+  mim_engine.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Layouts\Probhat.cpp(47,24): warning C4129: '/': unrecognized character escape sequence [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+D:\a\bc-downloader\bc-downloader\layoutParsers\Layouts\Probhat.cpp(48,24): warning C4129: '/': unrecognized character escape sequence [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+     Creating library D:\a\bc-downloader\bc-downloader\x64\Release\BornoTSF.lib and object D:\a\bc-downloader\bc-downloader\x64\Release\BornoTSF.exp
+  Generating code
+  Previous IPDB not found, fall back to full compilation.
+  All 7654 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
+  Finished generating code
+  BornoTSF.vcxproj -> D:\a\bc-downloader\bc-downloader\x64\Release\BornoTSF.dll

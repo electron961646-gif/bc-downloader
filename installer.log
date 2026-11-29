@@ -1,0 +1,108 @@
+Inno Setup 6 Command-Line Compiler
+Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+Portions Copyright (C) 2001-2004 Alex Yackimoff. All rights reserved.
+https://www.innosetup.com
+
+Compiler engine version: Inno Setup 6.7.1
+Non-commercial use only
+
+Preprocessing
+   Reading file: C:\Program Files (x86)\Inno Setup 6\ISPPBuiltins.iss
+Parsing [Setup] section, line 11
+Parsing [Setup] section, line 12
+Parsing [Setup] section, line 13
+Parsing [Setup] section, line 14
+Parsing [Setup] section, line 15
+Parsing [Setup] section, line 16
+Parsing [Setup] section, line 17
+Parsing [Setup] section, line 18
+Parsing [Setup] section, line 19
+Parsing [Setup] section, line 20
+Parsing [Setup] section, line 21
+Parsing [Setup] section, line 22
+Parsing [Setup] section, line 23
+Parsing [Setup] section, line 24
+Parsing [Setup] section, line 25
+Parsing [Setup] section, line 26
+Parsing [Setup] section, line 27
+Parsing [Setup] section, line 28
+Parsing [Setup] section, line 29
+Parsing [Setup] section, line 30
+Parsing [Setup] section, line 31
+Parsing [Setup] section, line 32
+Parsing [Setup] section, line 33
+Creating output directory: D:\a\bc-downloader\bc-downloader\installer\Output
+Reading file (LicenseFile)
+Reading file (WizardImageFile)
+Reading file (WizardSmallImageFile)
+Preparing Setup program executable
+   Verification successful
+   Updating icons (Setup.e32)
+   Updating version info (Setup.e32)
+Determining language code pages
+Parsing [Languages] section, line 36
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Default.isl
+   Messages in script file
+Reading default messages from Default.isl
+Parsing [Languages] section, line 36
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Default.isl
+Parsing [LangOptions], [Messages], and [CustomMessages] sections
+   Messages in script file
+Reading [Code] section
+Parsing [Icons] section, line 66
+Parsing [Icons] section, line 67
+Parsing [Icons] section, line 68
+Parsing [Registry] section, line 71
+Parsing [Registry] section, line 72
+Parsing [Registry] section, line 73
+Parsing [Registry] section, line 74
+Parsing [Registry] section, line 75
+Parsing [UninstallDelete] section, line 82
+Parsing [UninstallDelete] section, line 83
+Parsing [UninstallDelete] section, line 84
+Parsing [UninstallDelete] section, line 85
+Parsing [Run] section, line 78
+Parsing [Run] section, line 79
+Parsing [Files] section, line 40
+Parsing [Files] section, line 41
+Parsing [Files] section, line 43
+Parsing [Files] section, line 46
+Parsing [Files] section, line 47
+Parsing [Files] section, line 48
+Parsing [Files] section, line 49
+Parsing [Files] section, line 50
+Parsing [Files] section, line 51
+Parsing [Files] section, line 52
+Parsing [Files] section, line 55
+Parsing [Files] section, line 56
+Parsing [Files] section, line 59
+Parsing [Files] section, line 60
+Parsing [Files] section, line 61
+Parsing [Files] section, line 62
+Parsing [Files] section, line 63
+Compiling [Code] section
+Creating setup files
+   Verification successful
+   Updating icons (Setup.exe)
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\x64\Release\BornoTSF.dll
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\Release\BornoTSF.dll
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\assets\entries\ac.json
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\assets\dictionary\words.txt
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\assets\dictionary\english.txt
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\assets\dictionary\bigrams.txt
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\layoutParsers\khipro-port\bn-khipro.mim
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\docs\BornoTSF-Tutorial.html
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\docs\Avro-Shikhun.html
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\assets\image\BornoTSF.ico
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\LICENSE.md
+   Compressing: D:\a\bc-downloader\bc-downloader\installer\..\THIRD_PARTY_NOTICES.md
+   Compressing Setup program executable
+   Updating version info (Setup.exe)
+   Updating manifest (Setup.exe)
+
+Warning: Unsafe flag usage on file "BornoTSF.dll": The "ignoreversion" flag should not be used on files installed to the Windows System directory ("{sys}").
+Warning: The [Setup] section directive "PrivilegesRequired" is set to "admin" but per-user areas (HKCU,userappdata) are used by the script. Regardless of the version of Windows, if the installation is running in administrative install mode then you should be careful about making any per-user area changes: such changes may not achieve what you are intending. See the "UsedUserAreasWarning" topic in help file for more information.
+
+Successful compile (5.250 sec). Resulting Setup program filename is:
+D:\a\bc-downloader\bc-downloader\installer\Output\BornoTSF_Pro_Setup_v2026.11.29.5.exe

@@ -1,0 +1,208 @@
+
+  ActiveLanguageProfileNotifySink.cpp
+  BornoTSF.cpp
+  BornoTSFBaseStructure.cpp
+  Compartment.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/ActiveLanguageProfileNotifySink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'core/BornoTSF.cpp')
+  
+  Composition.cpp
+  CompositionProcessorEngine.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1823,35): warning C4018: '>=': signed/unsigned mismatch [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/ActiveLanguageProfileNotifySink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1823,35): warning C4018: '>=': signed/unsigned mismatch [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'core/BornoTSF.cpp')
+  
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24): warning C4244: '=': conversion from 'int' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/ActiveLanguageProfileNotifySink.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24):
+      the template instantiation context (the oldest one first) is
+          D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(688,22):
+          see reference to function template instantiation '_OutIt std::transform<std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,int(__cdecl *)(int)>(const _InIt,const _InIt,_OutIt,_Fn)' being compiled
+          with
+          [
+              _OutIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Elem=char,
+              _InIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Fn=int (__cdecl *)(int)
+          ]
+  
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24): warning C4244: '=': conversion from 'int' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'core/BornoTSF.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24):
+      the template instantiation context (the oldest one first) is
+          D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(688,22):
+          see reference to function template instantiation '_OutIt std::transform<std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,int(__cdecl *)(int)>(const _InIt,const _InIt,_OutIt,_Fn)' being compiled
+          with
+          [
+              _OutIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Elem=char,
+              _InIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Fn=int (__cdecl *)(int)
+          ]
+  
+  DisplayAttribute.cpp
+  DisplayAttributeInfo.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/Composition.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/CompositionProcessorEngine.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1823,35): warning C4018: '>=': signed/unsigned mismatch [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/Composition.cpp')
+  
+  DisplayAttributeProvider.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1823,35): warning C4018: '>=': signed/unsigned mismatch [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/CompositionProcessorEngine.cpp')
+  
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24): warning C4244: '=': conversion from 'int' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/Composition.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24):
+      the template instantiation context (the oldest one first) is
+          D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(688,22):
+          see reference to function template instantiation '_OutIt std::transform<std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,int(__cdecl *)(int)>(const _InIt,const _InIt,_OutIt,_Fn)' being compiled
+          with
+          [
+              _OutIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Elem=char,
+              _InIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Fn=int (__cdecl *)(int)
+          ]
+  
+  DllMain.cpp
+  EditSession.cpp
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24): warning C4244: '=': conversion from 'int' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/CompositionProcessorEngine.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24):
+      the template instantiation context (the oldest one first) is
+          D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(688,22):
+          see reference to function template instantiation '_OutIt std::transform<std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,int(__cdecl *)(int)>(const _InIt,const _InIt,_OutIt,_Fn)' being compiled
+          with
+          [
+              _OutIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Elem=char,
+              _InIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Fn=int (__cdecl *)(int)
+          ]
+  
+  EndComposition.cpp
+  EnumDisplayAttributeInfo.cpp
+  FunctionProviderSink.cpp
+  Globals.cpp
+  KeyEventSink.cpp
+  KeyHandler.cpp
+  KeyHandlerEditSession.cpp
+  KeyStateCategory.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyEventSink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandler.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1823,35): warning C4018: '>=': signed/unsigned mismatch [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyEventSink.cpp')
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1823,35): warning C4018: '>=': signed/unsigned mismatch [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandler.cpp')
+  
+  LanguageBar.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandlerEditSession.cpp')
+  
+D:\a\bc-downloader\bc-downloader\composition\KeyEventSink.cpp(495,42): warning C4100: 'pContext': unreferenced parameter [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+D:\a\bc-downloader\bc-downloader\composition\KeyEventSink.cpp(506,38): warning C4100: 'pContext': unreferenced parameter [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24): warning C4244: '=': conversion from 'int' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyEventSink.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24):
+      the template instantiation context (the oldest one first) is
+          D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(688,22):
+          see reference to function template instantiation '_OutIt std::transform<std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,int(__cdecl *)(int)>(const _InIt,const _InIt,_OutIt,_Fn)' being compiled
+          with
+          [
+              _OutIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Elem=char,
+              _InIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Fn=int (__cdecl *)(int)
+          ]
+  
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24): warning C4244: '=': conversion from 'int' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandler.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24):
+      the template instantiation context (the oldest one first) is
+          D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(688,22):
+          see reference to function template instantiation '_OutIt std::transform<std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,int(__cdecl *)(int)>(const _InIt,const _InIt,_OutIt,_Fn)' being compiled
+          with
+          [
+              _OutIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Elem=char,
+              _InIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Fn=int (__cdecl *)(int)
+          ]
+  
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1823,35): warning C4018: '>=': signed/unsigned mismatch [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandlerEditSession.cpp')
+  
+  Register.cpp
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24): warning C4244: '=': conversion from 'int' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'composition/KeyHandlerEditSession.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24):
+      the template instantiation context (the oldest one first) is
+          D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(688,22):
+          see reference to function template instantiation '_OutIt std::transform<std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,int(__cdecl *)(int)>(const _InIt,const _InIt,_OutIt,_Fn)' being compiled
+          with
+          [
+              _OutIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Elem=char,
+              _InIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Fn=int (__cdecl *)(int)
+          ]
+  
+  RegKey.cpp
+  DictionaryLoader.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\BornoPhonetic.hpp(47,50): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/LanguageBar.cpp')
+  
+  CandidateWindow.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(1823,35): warning C4018: '>=': signed/unsigned mismatch [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/LanguageBar.cpp')
+  
+  Server.cpp
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24): warning C4244: '=': conversion from 'int' to 'char', possible loss of data [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+  (compiling source file 'infra/LanguageBar.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\algorithm(3800,24):
+      the template instantiation context (the oldest one first) is
+          D:\a\bc-downloader\bc-downloader\layoutParsers\Transliterators\AvroPhonetic.hpp(688,22):
+          see reference to function template instantiation '_OutIt std::transform<std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,std::_String_iterator<std::_String_val<std::_Simple_types<_Elem>>>,int(__cdecl *)(int)>(const _InIt,const _InIt,_OutIt,_Fn)' being compiled
+          with
+          [
+              _OutIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Elem=char,
+              _InIt=std::_String_iterator<std::_String_val<std::_Simple_types<char>>>,
+              _Fn=int (__cdecl *)(int)
+          ]
+  
+  StartComposition.cpp
+  TextEditSink.cpp
+  TfInputProcessorProfile.cpp
+  ThreadFocusSink.cpp
+  ThreadMgrEventSink.cpp
+  SuggestionEngine.cpp
+  PredictionEngine.cpp
+  SettingsStore.cpp
+  Khipro.cpp
+  National.cpp
+  Probhat.cpp
+  mim_engine.cpp
+D:\a\bc-downloader\bc-downloader\layoutParsers\Layouts\Probhat.cpp(47,24): warning C4129: '/': unrecognized character escape sequence [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+D:\a\bc-downloader\bc-downloader\layoutParsers\Layouts\Probhat.cpp(48,24): warning C4129: '/': unrecognized character escape sequence [D:\a\bc-downloader\bc-downloader\BornoTSF.vcxproj]
+     Creating library D:\a\bc-downloader\bc-downloader\Release\BornoTSF.lib and object D:\a\bc-downloader\bc-downloader\Release\BornoTSF.exp
+  Generating code
+  Previous IPDB not found, fall back to full compilation.
+  All 7584 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
+  Finished generating code
+  BornoTSF.vcxproj -> D:\a\bc-downloader\bc-downloader\Release\BornoTSF.dll
