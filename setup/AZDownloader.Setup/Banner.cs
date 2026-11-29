@@ -32,7 +32,7 @@ namespace AZDownloader.Setup
 			}
 			using (Font font2 = new Font("Segoe UI", 9f))
 			{
-				TextRenderer.DrawText(e.Graphics, "Version 1.3.3", font2, new Rectangle(0, S(145), base.Width, S(20)), Color.FromArgb(220, 235, 255), TextFormatFlags.HorizontalCenter);
+				TextRenderer.DrawText(e.Graphics, "Version 1.3.4", font2, new Rectangle(0, S(145), base.Width, S(20)), Color.FromArgb(220, 235, 255), TextFormatFlags.HorizontalCenter);
 			}
 		}
 

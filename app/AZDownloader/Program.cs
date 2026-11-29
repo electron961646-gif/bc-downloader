@@ -13,7 +13,7 @@ namespace AZDownloader
 	{
 		public const string AppName = "A-Z Downloader";
 
-		public const string Version = "1.3.3";
+		public const string Version = "1.3.4";
 
 		private const string RunKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
@@ -89,7 +89,7 @@ namespace AZDownloader
 				{
 					File.Delete(text);
 				}
-				File.AppendAllText(text, string.Concat(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), "  1.1.1\r\n", ex, "\r\n\r\n"));
+				File.AppendAllText(text, string.Concat(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), "  " + Version + "\r\n", ex, "\r\n\r\n"));
 			}
 			catch (Exception)
 			{

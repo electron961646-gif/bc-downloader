@@ -1488,7 +1488,16 @@ namespace AZDownloader
 
 		private void ShowAbout()
 		{
-			MessageBox.Show(this, "A-Z Downloader 1.1.1\n\nMulti-connection download manager with resume, queue, scheduler, speed limit,\nFTP, video downloads (YouTube, HLS, DASH), audio/video converter and browser integration.\n\nVideo support uses yt-dlp, FFmpeg and Deno (free, open-source).\n\nData folder: " + Settings.DataDir, "About", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+			string text = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "extension", "chrome");
+			string text2 = "unknown";
+			try
+			{
+				text2 = Tools.GetVersion(Tools.YtDlp) ?? "not installed";
+			}
+			catch (Exception)
+			{
+			}
+			MessageBox.Show(this, "A-Z Downloader " + Program.Version + "\n\nMulti-connection download manager with resume, queue, scheduler, speed limit,\nFTP, video downloads (YouTube, Google Drive, HLS, DASH), audio/video converter and browser integration.\n\nVideo engine (yt-dlp): " + text2 + "\nBrowser extension in this folder: " + AppUpdater.ExtensionVersion("chrome") + "\n" + text + "\n(In chrome://extensions > Load unpacked, pick this folder so the extension updates with the app.)\n\nUpdates from: github.com/" + settings.UpdateRepo + "\nData folder: " + Settings.DataDir, "About", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
 		}
 
 		private void OnItemFinished(DownloadItem item)
