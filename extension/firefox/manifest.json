@@ -1,0 +1,69 @@
+{
+    "manifest_version": 3,
+    "name": "A-Z Downloader Integration",
+    "version": "1.7.0",
+    "description": "Sends browser downloads, links and page videos to the A-Z Downloader desktop app.",
+    "permissions": [
+        "downloads",
+        "contextMenus",
+        "cookies",
+        "storage",
+        "webRequest",
+        "tabs",
+        "alarms"
+    ],
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "background": {
+        "scripts": [
+            "background.js"
+        ]
+    },
+    "action": {
+        "default_title": "A-Z Downloader",
+        "default_popup": "popup.html",
+        "default_icon": {
+            "16": "icons/icon16.png",
+            "32": "icons/icon32.png"
+        }
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    },
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "azdownloader@azdownloader.local",
+            "strict_min_version": "128.0"
+        }
+    },
+    "content_scripts": [
+        {
+            "run_at": "document_start",
+            "all_frames": true,
+            "world": "MAIN",
+            "matches": [
+                "https://drive.google.com/*",
+                "https://docs.google.com/*",
+                "https://youtube.googleapis.com/*",
+                "https://*.googleusercontent.com/*",
+                "https://*.drive.google.com/*"
+            ],
+            "js": [
+                "drive-hook.js"
+            ]
+        },
+        {
+            "run_at": "document_idle",
+            "all_frames": true,
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "content.js"
+            ]
+        }
+    ]
+}

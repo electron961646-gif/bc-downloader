@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { --fg: #1f2328; --muted: #656d76; --bg: #fff; --panel: #f6f8fa; --line: #d0d7de; --blue: #0969da; --ok: #1a7f37; --bad: #cf222e; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e6edf3; --muted: #8d96a0; --bg: #0d1117; --panel: #161b22; --line: #30363d; --blue: #4493f8; --ok: #3fb950; --bad: #f85149; }
+    }
+    body { font: 13px "Segoe UI", system-ui, sans-serif; margin: 0; padding: 14px 16px; width: 340px; color: var(--fg); background: var(--bg); }
+    h1 { font-size: 14px; margin: 0 0 10px; }
+    h2 { font-size: 12px; color: var(--muted); font-weight: 600; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+    button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+    button.primary { background: var(--blue); border-color: var(--blue); color: #fff; width: 100%; padding: 7px 10px; }
+    button:disabled { opacity: .5; cursor: default; }
+    label { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+    input[type=number] { width: 80px; }
+    .status { margin-bottom: 10px; padding: 6px 8px; border-radius: 6px; background: var(--panel); }
+    .ok { color: var(--ok); } .bad { color: var(--bad); }
+    ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
+    li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+    li .info { flex: 1; min-width: 0; }
+    li .kind { font-weight: 600; }
+    li .url { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty { color: var(--muted); font-size: 12px; }
+    #grant { display: none; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>A-Z Downloader</h1>
+  <div class="status" id="status">Checking…</div>
+  <button class="primary" id="pageVideo">Download video from this page</button>
+  <h2>Detected on this page</h2>
+  <ul id="detected"></ul>
+  <h2>Settings</h2>
+  <label><input type="checkbox" id="enabled"> Send browser downloads to the app</label>
+  <label><input type="checkbox" id="showButton"> Show "Download this video" button on videos</label>
+  <label>App port <input type="number" id="port" min="1024" max="65535"></label>
+  <button id="grant">Allow access to all sites (needed to detect videos)</button>
+  <script src="popup.js"></script>
+</body>
+</html>

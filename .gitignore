@@ -1,0 +1,4 @@
+setup/payload.zip
+bin/
+obj/
+*.exe
