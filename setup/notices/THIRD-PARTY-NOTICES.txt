@@ -1,0 +1,41 @@
+A-Z Downloader includes the following free, open-source programs, unmodified, in this "tools" folder.
+They run as separate programs; A-Z Downloader starts them for video downloads and conversion.
+
+------------------------------------------------------------------------------------------------
+FFmpeg (ffmpeg.exe, ffprobe.exe)
+  Version:  N-127941-g303510f9d1-20261022 (win64 GPL build by BtbN)
+  License:  GNU General Public License, version 3 (full text in GPL-3.0.txt in this folder)
+  Website:  https://ffmpeg.org
+  Source:   The complete source code for this build is available from
+            https://github.com/BtbN/FFmpeg-Builds (build scripts and versions) and
+            https://git.ffmpeg.org/ffmpeg.git (FFmpeg source). On request, the A-Z Downloader
+            distributor will provide the corresponding source code for three years from distribution.
+
+------------------------------------------------------------------------------------------------
+yt-dlp (yt-dlp.exe)
+  Version:  2026.11.23
+  License:  The Unlicense (public domain dedication)
+  Website:  https://github.com/yt-dlp/yt-dlp
+
+------------------------------------------------------------------------------------------------
+Deno (deno.exe)
+  Version:  2.9.8
+  License:  MIT License
+  Website:  https://deno.com  /  https://github.com/denoland/deno
+
+  Copyright 2018-2026 the Deno authors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+  associated documentation files (the "Software"), to deal in the Software without restriction,
+  including without limitation the rights to use, copy, modify, merge, publish, distribute,
+  sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all copies or
+  substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+  NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+  OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+  CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

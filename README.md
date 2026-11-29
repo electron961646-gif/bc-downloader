@@ -20,10 +20,14 @@ first time: click **More info > Run anyway**.
 
 ## Releasing an update
 
-1. Bump the version (app/AZDownloader/Program.cs, Properties/AssemblyInfo.cs, setup/AZDownloader.Setup/*).
-2. Build the installer (see BUILD.md) and run `sha256sum AZDownloader-Setup-X.Y.Z.exe > SHA256SUMS`.
-3. Create a GitHub Release tagged `vX.Y.Z` with both files attached. Installed copies pick it up within a week
-   (or right away after repeated failures, or via Tools > Check for app update now).
+1. Change the version in `app/AZDownloader/Program.cs`, `app/Properties/AssemblyInfo.cs` and
+   `setup/AZDownloader.Setup/` (SetupVersion.cs, Banner.cs, Installer.cs).
+2. Write `release-notes/vX.Y.Z.md`, commit and push.
+3. Push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+GitHub Actions (`.github/workflows/release.yml`) then builds the installer on Windows with the latest
+yt-dlp, FFmpeg and Deno (checksums verified) and publishes the release with `SHA256SUMS`. Installed copies
+pick it up within a week, right away after repeated failures, or via Tools > Check for app update now.
 
 ## What's new in 1.3.0
 
