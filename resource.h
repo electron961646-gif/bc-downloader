@@ -46,6 +46,7 @@
 #define MENU_ITEM_ID_SHOW_EN            40034
 #define MENU_ITEM_ID_TUTORIAL           40035
 #define MENU_ITEM_ID_LEARN_AVRO         40036
+#define MENU_ITEM_ID_SAME_KB            40037
 
 #define IDD_SETTINGS                    110
 #define IDD_ABOUT                       111
@@ -69,6 +70,7 @@
 #define IDC_CMB_FONTSIZE                1018
 #define IDC_BTN_CLEAR_LEARNED           1019
 #define IDC_BTN_TUTORIAL                1020
+#define IDC_CHK_SAME_KB                 1021
 #define IDC_STATIC                      -1
 
 

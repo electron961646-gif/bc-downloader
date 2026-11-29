@@ -2,7 +2,7 @@
 ; Build: ISCC.exe installer\BornoTSF.iss   (after building Release|x64 and Release|Win32)
 
 #define AppName "BornoTSF Pro"
-#define AppVersion "2026.11.29.2"
+#define AppVersion "2026.11.29.3"
 #define AppPublisher "Codepotro (BornoTSF) + Borno Pro changes"
 #define SrcRoot ".."
 
@@ -132,6 +132,9 @@ begin
   if Length(Result) > 0 then Delete(Result, Length(Result), 1) else Result := '1';
 end;
 
+function SystemParametersInfoW(uiAction, uiParam, pvParam, fWinIni: Cardinal): Boolean;
+  external 'SystemParametersInfoW@user32.dll stdcall';
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   // DllRegisterServer reads this value to decide which layouts to enable,
@@ -145,5 +148,9 @@ begin
       RegWriteDWordValue(HKEY_CURRENT_USER, 'Software\BornoTSF', 'ToggleHotkey', 2)
     else
       RegWriteDWordValue(HKEY_CURRENT_USER, 'Software\BornoTSF', 'ToggleHotkey', 0);
+    // Keep the chosen keyboard when a new app/tab opens (turns off Windows'
+    // "Let me use a different input method for each app window").
+    RegWriteDWordValue(HKEY_CURRENT_USER, 'Software\BornoTSF', 'SameKeyboardAllApps', 1);
+    SystemParametersInfoW($104F, 0, 0, 3);
   end;
 end;

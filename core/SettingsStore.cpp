@@ -67,6 +67,7 @@ void LoadFromRegistry()
     Global::candidateTheme       = Clamp(ReadDword(key, L"CandidateTheme", 0), 0, 2);
     Global::toggleHotkey         = Clamp(ReadDword(key, L"ToggleHotkey", 0), 0, 3);
     Global::candidateFontSize    = Clamp(ReadDword(key, L"CandidateFontSize", 16), 12, 28);
+    Global::sameKeyboardAllApps  = ReadDword(key, L"SameKeyboardAllApps", 1) != 0;
     Global::isImeEnabled         = ReadDword(key, L"BanglaMode", 1) != 0;
 }
 
@@ -84,6 +85,26 @@ void SaveToRegistry()
     key.SetDWORDValue(L"CandidateTheme", Global::candidateTheme);
     key.SetDWORDValue(L"ToggleHotkey", Global::toggleHotkey);
     key.SetDWORDValue(L"CandidateFontSize", Global::candidateFontSize);
+    key.SetDWORDValue(L"SameKeyboardAllApps", Global::sameKeyboardAllApps ? 1 : 0);
+}
+
+#ifndef SPI_GETTHREADLOCALINPUTSETTINGS
+#define SPI_GETTHREADLOCALINPUTSETTINGS 0x104E
+#endif
+#ifndef SPI_SETTHREADLOCALINPUTSETTINGS
+#define SPI_SETTHREADLOCALINPUTSETTINGS 0x104F
+#endif
+
+void ApplyInputScope()
+{
+    BOOL perApp = FALSE;
+    if (!SystemParametersInfoW(SPI_GETTHREADLOCALINPUTSETTINGS, 0, &perApp, 0)) return;
+    const BOOL wantPerApp = Global::sameKeyboardAllApps ? FALSE : TRUE;
+    if ((perApp ? TRUE : FALSE) != wantPerApp)
+    {
+        SystemParametersInfoW(SPI_SETTHREADLOCALINPUTSETTINGS, 0, (PVOID)(INT_PTR)wantPerApp,
+                              SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+    }
 }
 
 BOOL ReadBanglaMode()

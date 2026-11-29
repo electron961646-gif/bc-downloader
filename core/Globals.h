@@ -43,6 +43,7 @@ extern BOOL showEnglishCandidate;   // offer the typed English word in the list
 extern BOOL phoneticFirst;          // keep the layout's own output first
 extern DWORD candidateTheme;        // 0 = follow Windows, 1 = light, 2 = dark
 extern DWORD toggleHotkey;          // 0 = Ctrl+Space, 1 = F12, 2 = Ctrl+Alt+B, 3 = Shift+Space
+extern BOOL sameKeyboardAllApps;    // keep the chosen keyboard when switching/opening apps
 extern DWORD candidateFontSize;     // candidate text size in points (12..28)
 extern BOOL candidateUserMoved;     // user moved the highlight (arrows/mouse) in this word
 

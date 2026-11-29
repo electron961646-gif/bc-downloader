@@ -164,6 +164,7 @@ BornoTSF* BornoTSF::GetActiveInstance() { return t_activeTSF; }
 
 void BornoTSF::_LoadSettings() {
     Settings::LoadFromRegistry();
+    Settings::ApplyInputScope();
     CSuggestionEngine::Instance().SetDictionaryPath(Settings::DictionaryPath());
     CSuggestionEngine::Instance().SetUserDataPath(Settings::LearnedWordsPath());
 }

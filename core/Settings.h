@@ -93,6 +93,11 @@ std::wstring DictionaryPath();    // words.txt (user copy wins over ProgramData)
 std::wstring LearnedWordsPath();  // %APPDATA%\BornoTSF\learned-words.tsv
 std::wstring TutorialPath();      // local tutorial HTML (empty if not installed)
 
+// Windows "Let me use a different input method for each app window": when
+// sameKeyboardAllApps is on we turn it off, so a new tab/app keeps the keyboard
+// the user picked (Bangla stays Bangla) until the user changes it.
+void ApplyInputScope();
+
 void OpenTutorial(LPCWSTR anchor = nullptr);
 void OpenDoc(LPCWSTR fileName, LPCWSTR anchor = nullptr);   // a page in ProgramData\\BornoTSF\\docs
 

@@ -25,6 +25,7 @@ BOOL phoneticFirst = FALSE;
 DWORD candidateTheme = 0;
 DWORD toggleHotkey = 0;
 DWORD candidateFontSize = 16;
+BOOL sameKeyboardAllApps = TRUE;
 BOOL candidateUserMoved = FALSE;
 
 

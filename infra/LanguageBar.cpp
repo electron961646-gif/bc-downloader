@@ -72,6 +72,7 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
         CheckDlgButton(hDlg, IDC_CHK_LEARN, Global::learnSelections ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(hDlg, IDC_CHK_SHOW_EN, Global::showEnglishCandidate ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(hDlg, IDC_CHK_PHONETIC_FIRST, Global::phoneticFirst ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(hDlg, IDC_CHK_SAME_KB, Global::sameKeyboardAllApps ? BST_CHECKED : BST_UNCHECKED);
 
         HWND hk = GetDlgItem(hDlg, IDC_CMB_HOTKEY);
         SendMessageW(hk, CB_ADDSTRING, 0, (LPARAM)L"Ctrl + Space");
@@ -173,7 +174,10 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
             LRESULT fs = SendDlgItemMessageW(hDlg, IDC_CMB_FONTSIZE, CB_GETCURSEL, 0, 0);
             if (fs >= 0 && fs < (LRESULT)ARRAYSIZE(kFontSizes)) Global::candidateFontSize = kFontSizes[fs];
 
+            Global::sameKeyboardAllApps = IsDlgButtonChecked(hDlg, IDC_CHK_SAME_KB) == BST_CHECKED;
+
             Settings::SaveToRegistry();
+            Settings::ApplyInputScope();
 
             extern BOOL UpdateProfileRegistration(REFGUID guidProfile, BOOL enable);
             UpdateProfileRegistration(Global::BornoTSFGuidProfile, showBorno);
@@ -875,6 +879,8 @@ static HMENU BuildBornoMenu()
     std::wstring en = std::wstring(L"English\t") + HotkeyName();
     AppendMenuW(menu, MF_STRING | (Global::isImeEnabled ? MF_CHECKED : 0), MENU_ITEM_ID_MODE_BANGLA, bn.c_str());
     AppendMenuW(menu, MF_STRING | (!Global::isImeEnabled ? MF_CHECKED : 0), MENU_ITEM_ID_MODE_ENGLISH, en.c_str());
+    AppendMenuW(menu, MF_STRING | (Global::sameKeyboardAllApps ? MF_CHECKED : 0), MENU_ITEM_ID_SAME_KB,
+                L"নতুন অ্যাপ/ট্যাবেও এই কিবোর্ড রাখো (Keep keyboard in all apps)");
     AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
 
     HMENU layouts = CreatePopupMenu();
@@ -991,6 +997,11 @@ STDAPI CLangBarItemButton::OnMenuSelect(UINT wID)
             break;
         case MENU_ITEM_ID_TUTORIAL:
             Settings::OpenTutorial();
+            break;
+        case MENU_ITEM_ID_SAME_KB:
+            Global::sameKeyboardAllApps = !Global::sameKeyboardAllApps;
+            Settings::SaveToRegistry();
+            Settings::ApplyInputScope();
             break;
         case MENU_ITEM_ID_LEARN_AVRO:
             Settings::OpenDoc(L"Avro-Shikhun.html");
