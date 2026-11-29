@@ -22,10 +22,9 @@ first time: click **More info > Run anyway**.
 
 1. Change the version in `app/AZDownloader/Program.cs`, `app/Properties/AssemblyInfo.cs` and
    `setup/AZDownloader.Setup/` (SetupVersion.cs, Banner.cs, Installer.cs).
-2. Write `release-notes/vX.Y.Z.md`, commit and push.
-3. Push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+2. Write `release-notes/vX.Y.Z.md`, commit and push to `main`.
 
-GitHub Actions (`.github/workflows/release.yml`) then builds the installer on Windows with the latest
+Because the version in Program.cs changed, GitHub Actions (`.github/workflows/release.yml`) then builds the installer on Windows with the latest
 yt-dlp, FFmpeg and Deno (checksums verified) and publishes the release with `SHA256SUMS`. Installed copies
 pick it up within a week, right away after repeated failures, or via Tools > Check for app update now.
 

@@ -1,6 +1,6 @@
 # Building A-Z Downloader 1.2.0
 
-Automatic: push a tag vX.Y.Z and GitHub Actions builds and publishes everything (see README).
+Automatic: change the version in Program.cs on main and GitHub Actions builds and publishes everything (see README).
 
 Windows (Visual Studio 2022 or .NET SDK 8+):
   1. `dotnet build app/AZDownloader.csproj -c Release`

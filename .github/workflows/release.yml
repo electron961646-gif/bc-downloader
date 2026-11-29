@@ -1,15 +1,13 @@
-# Builds the Windows installer and publishes it as a GitHub Release whenever a version tag (vX.Y.Z)
-# is pushed. Installed copies of A-Z Downloader check these releases and update themselves.
+# Builds the Windows installer and publishes it as a GitHub Release (tag vX.Y.Z) whenever the version
+# in app/AZDownloader/Program.cs changes on main. Installed copies of A-Z Downloader check these
+# releases and update themselves. "Run workflow" rebuilds the current version by hand.
 name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["app/AZDownloader/Program.cs"]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Existing tag to (re)build, e.g. v1.3.1"
-        required: true
 
 permissions:
   contents: write
@@ -19,8 +17,6 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
 
       - uses: actions/setup-python@v5
         with:
@@ -29,24 +25,35 @@ jobs:
       - name: Read version
         id: v
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
-          $ver = $tag.TrimStart("v")
           $program = Get-Content app/AZDownloader/Program.cs -Raw
-          if ($program -notmatch ('Version = "' + [regex]::Escape($ver) + '"')) { throw "Program.Version does not match the tag $tag" }
+          if ($program -notmatch 'Version = "([\d.]+)"') { throw "No version in Program.cs" }
+          $ver = $Matches[1]
+          $tag = "v$ver"
+          gh release view $tag *> $null
+          $exists = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+          if ($exists -and "${{ github.event_name }}" -ne "workflow_dispatch") { "skip=true" >> $env:GITHUB_OUTPUT; Write-Host "$tag already released"; exit 0 }
+          "skip=false" >> $env:GITHUB_OUTPUT
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "ver=$ver" >> $env:GITHUB_OUTPUT
 
       - name: Build app
+        if: steps.v.outputs.skip != 'true'
         run: dotnet build app/AZDownloader.csproj -c Release -o out/app
 
       - name: Assemble payload (latest yt-dlp, FFmpeg, Deno, checksums verified)
+        if: steps.v.outputs.skip != 'true'
         run: python build/make_payload.py out/app/AZDownloader.exe setup/payload.zip
 
       - name: Build installer
+        if: steps.v.outputs.skip != 'true'
         run: dotnet build setup/AZDownloader-Setup.csproj -c Release -p:AssemblyName=AZDownloader-Setup-${{ steps.v.outputs.ver }} -o out/setup
 
       - name: Checksums
+        if: steps.v.outputs.skip != 'true'
         shell: pwsh
         run: |
           $name = "AZDownloader-Setup-${{ steps.v.outputs.ver }}.exe"
@@ -55,6 +62,7 @@ jobs:
           Get-Content out/setup/SHA256SUMS
 
       - name: Publish release
+        if: steps.v.outputs.skip != 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,6 +76,6 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $exe out/setup/SHA256SUMS --clobber
           } else {
-            gh release create $tag $exe out/setup/SHA256SUMS --title "A-Z Downloader $ver" --notes-file $notes
+            gh release create $tag $exe out/setup/SHA256SUMS --target "${{ github.sha }}" --title "A-Z Downloader $ver" --notes-file $notes
           }
           exit $LASTEXITCODE
