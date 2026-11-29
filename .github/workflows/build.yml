@@ -1,0 +1,83 @@
+name: Build BornoTSF Pro
+
+on:
+  push:
+    branches: [ bornotsf-pro, main, master, borno-pro ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      # Boost.Regex is the only Boost library used; it works header-only in standalone mode.
+      - name: Get Boost.Regex (header-only)
+        shell: pwsh
+        run: |
+          git clone --depth 1 -b boost-1.86.0 https://github.com/boostorg/regex.git "$env:RUNNER_TEMP\boostregex"
+          "BOOST_ROOT=$env:RUNNER_TEMP\boostregex\include" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CL=/DBOOST_REGEX_STANDALONE" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build 64-bit DLL
+        id: b64
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          msbuild BornoTSF.vcxproj /m /nologo /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 2>&1 | Tee-Object -FilePath out\build-x64.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Build 32-bit DLL
+        id: b32
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          msbuild BornoTSF.vcxproj /m /nologo /v:minimal /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143 2>&1 | Tee-Object -FilePath out\build-x86.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Build installer (Inno Setup)
+        id: inno
+        if: steps.b64.outcome == 'success' && steps.b32.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc installer\BornoTSF.iss 2>&1 | Tee-Object -FilePath out\installer.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item installer\Output\*.exe out\
+          New-Item -ItemType Directory -Force -Path out\dll\x64, out\dll\x86 | Out-Null
+          Copy-Item x64\Release\BornoTSF.dll out\dll\x64\
+          Copy-Item Release\BornoTSF.dll out\dll\x86\
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BornoTSF-Pro-build
+          path: out/
+
+      # Publish logs + installer to the "<branch>-out" branch so they can be fetched with plain git.
+      - name: Publish build output branch
+        if: always()
+        shell: pwsh
+        run: |
+          "x64=${{ steps.b64.outcome }} x86=${{ steps.b32.outcome }} installer=${{ steps.inno.outcome }} sha=${{ github.sha }}" | Out-File out\STATUS.txt -Encoding utf8
+          Set-Location out
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -q -b "${{ github.ref_name }}-out"
+          git add -A
+          git commit -q -m "Build output for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "${{ github.ref_name }}-out"
+
+      - name: Fail if build failed
+        if: steps.inno.outcome != 'success'
+        run: exit 1

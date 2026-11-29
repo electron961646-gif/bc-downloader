@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>বর্ণ কিবোর্ড টিউটোরিয়াল</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: a patient teacher's handbook — clear, warm, exact; every example is real output of the app.
+   IDEA: the keycap sticker sheet people stick on a keyboard to learn Bangla typing.
+   PICTURE: a live on-screen keyboard that relabels itself per layout, with a practice field that types through the real rules.
+   COLOUR and TYPE: Bangladesh flag green ground (dark by default), cream ink, flag red as the one sharp accent; Hind Siliguri + Inter.
+   LAYOUT: fixed sidebar of sections on wide screens, a scrolling chip row on phones; content column up to 1000px. */
+:root{color-scheme:dark;
+--bg:light-dark(#f6f4ec,#0c1d17);--panel:light-dark(#ffffff,#122a21);--panel2:light-dark(#eef0e6,#17352a);
+--ink:light-dark(#13261f,#f1eedf);--mute:light-dark(#55665e,#a9b8ad);--line:light-dark(#d8dccf,#24493a);
+--green:light-dark(#006a4e,#3fbf8f);--red:light-dark(#d4202f,#ff5a66);--key:light-dark(#fbfbf7,#1b3d31);--keyb:light-dark(#c9cfc1,#2c5a48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 'Hind Siliguri','Nirmala UI','Noto Sans Bengali',sans-serif;overflow-x:clip}
+a{color:var(--green)}
+code,kbd,.lat{font-family:Inter,'Segoe UI',system-ui,sans-serif}
+kbd{display:inline-block;min-width:1.7em;padding:0 .45em;border:1px solid var(--keyb);border-bottom-width:3px;border-radius:6px;background:var(--key);font-size:.85em;line-height:1.6;text-align:center;white-space:nowrap}
+code{background:var(--panel2);padding:.05em .4em;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.k.hit{transition:none!important}}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr)}
+nav.side{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);background:var(--panel)}
+nav.side .brand{font-weight:700;font-size:21px;line-height:1.2;margin-bottom:4px}
+nav.side .brand span{color:var(--red)}
+nav.side small{color:var(--mute);display:block;margin-bottom:18px}
+nav.side a{display:block;padding:8px 12px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:500}
+nav.side a:hover,nav.side a.on{background:var(--panel2);color:var(--green)}
+nav.side .grp{margin:16px 12px 4px;color:var(--mute);font-size:13px}
+.dl{display:flex;flex-direction:column;gap:8px;margin-top:22px}
+button,.btn{font:600 15px/1 'Hind Siliguri',sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button.pri{background:var(--green);border-color:var(--green);color:light-dark(#fff,#0c1d17)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{max-width:1040px;padding:0 max(4vw,16px) 80px}
+section{padding:46px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+h3{font-size:20px;margin:26px 0 8px}
+.lead{font-size:18.5px;color:var(--mute);max-width:66ch}
+p,li{max-width:72ch}
+.hero{padding-top:36px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:light-dark(#fff,#0c1d17)}
+.play{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+textarea{width:100%;min-height:92px;resize:vertical;font:17px/1.5 Inter,'Segoe UI',sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.out{min-height:92px;padding:10px 14px;border-radius:12px;background:var(--panel2);font-size:30px;line-height:1.45;word-break:break-word}
+.out:empty::before{content:'এখানে বাংলা দেখা যাবে';color:var(--mute);font-size:18px}
+.label{font-size:13.5px;color:var(--mute);margin:0 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{min-height:36px;font:500 14px/1 Inter,sans-serif;padding:0 11px}
+.kb{margin-top:16px;display:grid;gap:5px;user-select:none}
+.row{display:grid;gap:5px}
+.r1{grid-template-columns:repeat(13,minmax(0,1fr))}.r2{grid-template-columns:repeat(13,minmax(0,1fr))}
+.r3{grid-template-columns:.5fr repeat(11,minmax(0,1fr)) .5fr}.r4{grid-template-columns:1fr repeat(10,minmax(0,1fr)) 1fr}
+.k{position:relative;height:clamp(44px,6.2vw,62px);border:1px solid var(--keyb);border-bottom-width:3px;border-radius:8px;background:var(--key);transition:transform .12s,background .12s}
+.k.sp{border:0;background:none}
+.k .l{position:absolute;left:5px;top:2px;font:600 11px/1 Inter,sans-serif;color:var(--mute)}
+.k .n{position:absolute;right:6px;bottom:3px;font-size:clamp(14px,2vw,21px);line-height:1;font-weight:600}
+.k .s{position:absolute;right:6px;top:4px;font-size:clamp(11px,1.4vw,14px);line-height:1;color:var(--red)}
+.k.hit{transform:translateY(2px);background:var(--green)}.k.hit .n,.k.hit .s,.k.hit .l{color:light-dark(#fff,#0c1d17)}
+.legend{font-size:13.5px;color:var(--mute);margin-top:8px}
+.legend b{color:var(--red);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cell .bn{font-size:22px;font-weight:600}
+.cell code{background:none;padding:0;font-size:15px}
+table{border-collapse:collapse;width:100%;margin:10px 0;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600;background:var(--panel2)}
+td.bn{font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h4{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--mute)}
+.note{border-left:4px solid var(--red);background:var(--panel);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.cand{display:inline-block;background:light-dark(#fff,#1e1f24);color:light-dark(#1f2328,#ececee);border:1px solid light-dark(#d5d9e2,#3a3c45);border-radius:10px;padding:6px;min-width:250px;font-size:19px;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.cand div{display:flex;gap:10px;align-items:center;padding:3px 10px;border-radius:8px}
+.cand .num{width:16px;font-size:12px;opacity:.6}
+.cand .sel{background:#3b82f6;color:#fff}.cand .sel .num{opacity:.9}
+.cand .en{margin-left:auto;font:600 11px Inter;background:light-dark(#dcfce7,#1f4d37);color:light-dark(#166534,#86efac);padding:2px 6px;border-radius:6px}
+.cand .hint{font:11px Inter;opacity:.55;padding:6px 10px 2px}
+.scroll{overflow-x:auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:light-dark(#fff,#0c1d17);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:900px){.wrap{display:block}nav.side{position:sticky;top:0;z-index:5;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line)}
+nav.side .brand,nav.side small,nav.side .grp,nav.side .dl{display:none}nav.side a{flex:none;padding:8px 12px}}
+@media(max-width:600px){.io{grid-template-columns:1fr}.k .l{font-size:9px}.r1,.r2{gap:3px}.row{gap:3px}.kb{gap:3px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8em;color:var(--mute);font-size:13px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="side" aria-label="অধ্যায়">
+  <div class="brand">বর্ণ <span>Pro</span> কিবোর্ড</div>
+  <small>BornoTSF Pro · পূর্ণ টিউটোরিয়াল</small>
+  <a href="#start">শুরু করুন</a>
+  <a href="#toggle">বাংলা ⇄ English</a>
+  <a href="#suggest">শব্দ সাজেশন</a>
+  <div class="grp">লেআউট টিউটোরিয়াল</div>
+  <a href="#borno">বর্ণ ফোনেটিক</a>
+  <a href="#avro">অভ্র ফোনেটিক</a>
+  <a href="#khipro">ক্ষিপ্র</a>
+  <a href="#jatiyo">জাতীয় (ন্যাশনাল)</a>
+  <a href="#probhat">প্রভাত</a>
+  <div class="grp">সহায়তা</div>
+  <a href="#help">সমস্যা ও সমাধান</a>
+  <a href="#files">সেটিংস ও ফাইল</a>
+  <div class="dl">
+    <button class="pri" id="dlBtn" type="button">⬇ HTML ডাউনলোড</button>
+    <button id="cpBtn" type="button">HTML কপি করুন</button>
+  </div>
+</nav>
+<main>
+
+<section class="hero" id="start">
+  <h1>বর্ণ কিবোর্ড: পাঁচ লেআউটে বাংলা টাইপিং, এক জায়গায়</h1>
+  <p class="lead">নিচের কিবোর্ডে চাপ দিলেই দেখবেন কোন কি-তে কোন বর্ণ। বাম বাক্সে ইংরেজি অক্ষরে লিখুন — ডানে আসল অ্যাপের নিয়মেই বাংলা হবে।</p>
+  <div class="tabs" role="tablist" aria-label="লেআউট">
+    <button role="tab" aria-selected="true" data-lay="borno">বর্ণ ফোনেটিক</button>
+    <button role="tab" aria-selected="false" data-lay="jatiyo">জাতীয়</button>
+    <button role="tab" aria-selected="false" data-lay="probhat">প্রভাত</button>
+  </div>
+  <div class="play">
+    <div class="io">
+      <div><p class="label" id="inLabel">আপনি যা টাইপ করবেন</p><textarea id="inp" spellcheck="false" autocomplete="off" aria-labelledby="inLabel">amar sOnar bangla</textarea></div>
+      <div><p class="label">বাংলা ফলাফল <button type="button" id="copyOut" style="min-height:30px;padding:0 10px;font-size:13px;margin-left:6px">কপি</button></p><div class="out" id="out" aria-live="polite"></div></div>
+    </div>
+    <label id="tradWrap" style="display:none;margin-top:10px"><input type="checkbox" id="trad"> ট্র্যাডিশনাল স্টাইল (কার আগে লিখুন, যেমন বিজয়ে)</label>
+    <div class="chips" id="chips"></div>
+    <div class="kb" id="kb" aria-hidden="true"></div>
+    <p class="legend">কি-এর নিচে ডানে = সাধারণ চাপ, <b>উপরে লাল</b> = Shift চেপে। ফাঁকা মানে ওই কি একা কিছু লেখে না।</p>
+  </div>
+
+  <h3>৩ ধাপে শুরু</h3>
+  <div class="cards">
+    <div class="card"><h4>১. ইনস্টল</h4><p><code>BornoTSF_Pro_Setup</code> চালান, যে লেআউটগুলো চান টিক দিন। পুরোনো BornoTSF থাকলে এটি তার উপরেই আপডেট হবে।</p></div>
+    <div class="card"><h4>২. লেআউট বাছাই</h4><p><kbd>Win</kbd> + <kbd>Space</kbd> চাপুন, “বর্ণ / অভ্র / জাতীয়…” বেছে নিন। টাস্কবারে বর্ণ আইকন দেখা যাবে।</p></div>
+    <div class="card"><h4>৩. লিখুন</h4><p>যেকোনো অ্যাপে লিখুন। ইংরেজিতে যেতে আইকনে <b>বাম-ক্লিক</b> বা <kbd>Ctrl</kbd>+<kbd>Space</kbd>।</p></div>
+  </div>
+
+  <h3>Pro সংস্করণে নতুন কী</h3>
+  <table class="stack">
+    <thead><tr><th>আগে সমস্যা</th><th>এখন</th></tr></thead>
+    <tbody>
+      <tr><td>মাউস দিয়ে ইংরেজিতে যাওয়ার উপায় ছিল না; আইকনে ক্লিক করলে শুধু মেনু আসত</td><td>আইকনে বাম-ক্লিক = বাংলা ⇄ English, আইকনে “EN” দেখায়; ডান-ক্লিক মেনুতেও বাংলা/English</td></tr>
+      <tr><td>সাজেশন তালিকায় মাউস ক্লিক কাজ করত না</td><td>যেকোনো শব্দে ক্লিক করলেই বসে যায়, মাউস নিলে হাইলাইট হয়</td></tr>
+      <tr><td>লেখার মাঝে অন্য জায়গায় ক্লিক করলে আগের শব্দ পরের শব্দের সাথে জুড়ে যেত, Space/Enter আটকে যেত</td><td>ক্লিক করলেই আধা-লেখা শব্দ শেষ হয়, তালিকা বন্ধ হয়</td></tr>
+      <tr><td>“সাজেশন” মানে শুধু ফোনেটিক রূপ + ইংরেজি</td><td>১ লাখ ৫৯ হাজার শব্দের অভিধান, শব্দের ব্যবহার-হার অনুযায়ী সাজানো, বিভক্তি (কে, রা, তে…) যুক্ত শব্দ, আপনার বাছাই মনে রাখে</td></tr>
+      <tr><td>এক অ্যাপে ইংরেজি করলে অন্য অ্যাপে আবার বাংলা হয়ে যেত</td><td>বাংলা/English অবস্থা সব অ্যাপে একই থাকে</td></tr>
+      <tr><td>Ctrl+Space অনেক সফটওয়্যারে (VS Code) সংঘর্ষ করত</td><td>সেটিংসে F12, Ctrl+Alt+B বা Shift+Space বেছে নেওয়া যায়</td></tr>
+      <tr><td>প্রভাতে <kbd>d</kbd>=ঢ, <kbd>D</kbd>=ী, <kbd>F</kbd> কাজ করত না</td><td>আদর্শ প্রভাত: d=ড, D=ঢ, F=থ, &amp;=ঞ, *=ৎ, &gt;=ঁ, &lt;=ৃ, .=।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="toggle">
+  <h2>বাংলা ⇄ English: তিনভাবে বদলান</h2>
+  <div class="cards">
+    <div class="card"><h4>মাউস দিয়ে</h4><p>টাস্কবারের বর্ণ আইকনে <b>বাম-ক্লিক</b>। আইকন “EN” হলে ইংরেজি, “বর্ণ/অভ্র…” হলে বাংলা।</p></div>
+    <div class="card"><h4>মেনু থেকে</h4><p>আইকনে <b>ডান-ক্লিক</b> → “বাংলা (Bangla)” বা “English”। এখান থেকেই লেআউট, সাজেশন, টিউটোরিয়াল, সেটিংস।</p></div>
+    <div class="card"><h4>কিবোর্ড দিয়ে</h4><p>ডিফল্ট <kbd>Ctrl</kbd>+<kbd>Space</kbd>। সেটিংসে বদলে <kbd>F12</kbd>, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd> অথবা <kbd>Shift</kbd>+<kbd>Space</kbd> করা যায়।</p></div>
+  </div>
+  <div class="note">একটি শব্দ লেখার মাঝখানে মোড বদলালে আগে ওই শব্দটি বসে যায়, তারপর মোড বদলায় — কিছু হারায় না। নতুন হটকি নতুন খোলা অ্যাপে কার্যকর হয়।</div>
+</section>
+
+<section id="suggest">
+  <h2>শব্দ সাজেশন: অভিধান থেকে সঠিক বানান</h2>
+  <p>বর্ণ ও অভ্র ফোনেটিকে লিখতে লিখতে একটি তালিকা আসে। ভুল বা অসম্পূর্ণ ইংরেজি বানান থেকেও সঠিক বাংলা শব্দ উঠে আসে — যেমন <code>dhormo</code> লিখলে প্রথমেই <b>ধর্ম</b>, <code>shontan</code> লিখলে <b>সন্তান</b>।</p>
+  <div class="cards">
+    <div class="card" style="display:flex;justify-content:center;align-items:center;background:var(--panel2)">
+      <div class="cand" aria-label="সাজেশন উইন্ডোর নমুনা">
+        <div class="sel"><span class="num">১</span>কর্তব্য</div>
+        <div><span class="num">২</span>কর্তব</div>
+        <div><span class="num">৩</span>করতব</div>
+        <div><span class="num">৪</span>করতব্ব</div>
+        <div><span class="num">৫</span>kortobbo<span class="en">EN</span></div>
+        <div class="hint">↑↓ select   Space/Enter type   Esc cancel</div>
+      </div>
+    </div>
+    <div class="card">
+      <h4><code>kortobbo</code> লিখলে</h4>
+      <table class="stack" style="margin:6px 0 0">
+        <thead><tr><th>কী চাপবেন</th><th>কী হবে</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>↓</kbd> <kbd>Tab</kbd> / <kbd>↑</kbd> <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>পরের / আগের শব্দ; লেখার জায়গাতেও সেটা দেখায়</td></tr>
+          <tr><td><kbd>Space</kbd> বা <kbd>Enter</kbd></td><td>হাইলাইট করা শব্দ বসে, সাথে স্পেস/এন্টার</td></tr>
+          <tr><td>মাউস ক্লিক</td><td>ওই শব্দটি সরাসরি বসে</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>পুরো শব্দ বাতিল</td></tr>
+          <tr><td>“EN” লেখা সারি</td><td>আপনার টাইপ করা ইংরেজি শব্দটিই বসবে</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <h3>কীভাবে সাজায়</h3>
+  <ul>
+    <li><b>বানানের মিল:</b> ফোনেটিক রূপের সবচেয়ে কাছের শব্দ আগে। হসন্ত (্) নিয়ে ছোট পার্থক্যকে কম ধরা হয়, তাই <code>dhormo</code> → ধর্ম।</li>
+    <li><b>ব্যবহার-হার:</b> বেশি প্রচলিত শব্দ একটু এগিয়ে থাকে।</li>
+    <li><b>বিভক্তি:</b> <code>amarke</code> → আমারকে, <code>tomake</code> → তোমাকে, <code>bhashay</code> → ভাষায় — শব্দ + কে/তে/য়/রা/ও ইত্যাদি নিজেই জোড়ে।</li>
+    <li><b>শেখা:</b> তালিকা থেকে অন্য কোনো শব্দ বাছলে পরেরবার ওটাই আগে বাছাই করা থাকবে (<code>ami</code>-তে শেখা শব্দ <code>amio</code>-তেও কাজে লাগে)।</li>
+    <li><b>অটো-কারেক্ট:</b> চালু থাকলে অটো-কারেক্টের ফল সবার আগে।</li>
+  </ul>
+  <div class="note">ডান-ক্লিক মেনু থেকে দ্রুত চালু/বন্ধ: “শব্দ সাজেশন”, “আমার বাছাই মনে রাখো”, “ইংরেজি শব্দও দেখাও”। সেটিংসে আছে “Keep exact phonetic output first” — চালু করলে ঠিক যা টাইপ করেছেন তার বাংলা রূপ সবসময় প্রথমে থাকবে।</div>
+</section>
+
+<section id="borno">
+  <h2>বর্ণ ফোনেটিক: যেভাবে উচ্চারণ, সেভাবে লিখুন</h2>
+  <p>ইংরেজি অক্ষরে বাংলা উচ্চারণ লিখুন। ছোট/বড় হাতের অক্ষরে আলাদা বর্ণ হয় শুধু এগুলোতে: <code>a o i u d g j n r s t y z h x</code> (যেমন <code>t</code>=ত, <code>T</code>=ট)। উপরের প্লেগ্রাউন্ডে “বর্ণ ফোনেটিক” বেছে নিজে চেষ্টা করুন।</p>
+  <h3>স্বরবর্ণ ও কার</h3>
+  <table class="stack"><thead><tr><th>টাইপ</th><th>শব্দের শুরুতে</th><th>ব্যঞ্জনের পরে</th><th>উদাহরণ</th></tr></thead><tbody id="bVowels"></tbody></table>
+  <h3>ব্যঞ্জনবর্ণ</h3>
+  <div class="grid" id="bCons"></div>
+  <h3>চিহ্ন, ফলা ও বিশেষ কি</h3>
+  <table class="stack"><thead><tr><th>টাইপ</th><th>ফল</th><th>কাজ</th><th>উদাহরণ</th></tr></thead><tbody id="bSpecial"></tbody></table>
+  <h3>যুক্তবর্ণ</h3>
+  <p>পাশাপাশি দুটি ব্যঞ্জন লিখলেই অনেক যুক্তবর্ণ নিজে তৈরি হয়। না হলে মাঝে <code>,,</code> (হসন্ত) দিন।</p>
+  <div class="grid" id="bConj"></div>
+  <h3>ইংরেজি শব্দ মিশিয়ে লেখা</h3>
+  <p>ইংরেজি শব্দের পরে দুটি ব্যাকস্ল্যাশ <code>\\</code> দিন: <code>facebook\\-er</code> → <b>facebook-এর</b>। অথবা সাজেশন তালিকার “EN” সারি বাছুন।</p>
+  <h3>অনুশীলন</h3>
+  <div class="chips" id="bPractice"></div>
+</section>
+
+<section id="avro">
+  <h2>অভ্র ফোনেটিক: বর্ণের মতোই, কয়েকটি পার্থক্য</h2>
+  <p>অভ্র ফোনেটিকের প্রায় সব নিয়ম বর্ণ ফোনেটিকের মতো — উপরের স্বরবর্ণ, ব্যঞ্জনবর্ণ ও যুক্তবর্ণের তালিকা এখানেও খাটে। যারা আগে অভ্র ব্যবহার করেছেন তারা এই লেআউটে অভ্যস্ত আঙুলেই লিখতে পারবেন। শব্দ সাজেশন দুটিতেই একই।</p>
+  <table class="stack"><thead><tr><th>যা লিখতে চান</th><th>বর্ণ ফোনেটিকে</th><th>অভ্র ফোনেটিকে</th></tr></thead>
+  <tbody>
+    <tr><td class="bn">চন্দ্রবিন্দু ঁ (চাঁদ)</td><td><code>caxxd</code></td><td><code>ca^d</code></td></tr>
+    <tr><td class="bn">বিসর্গ ঃ (দুঃখ)</td><td><code>du::kho</code></td><td><code>du:kho</code></td></tr>
+    <tr><td class="bn">খণ্ড-ত ৎ (জাগৎ)</td><td><code>jagoX</code>, <code>boTH</code>, <code>jagot``</code></td><td><code>jagot``</code> (শুধু এটি)</td></tr>
+    <tr><td class="bn">হসন্ত ্</td><td><code>,,</code></td><td><code>,,</code> (সাথে ZWNJ যোগ হয়)</td></tr>
+    <tr><td class="bn">ইংরেজি শব্দ রেখে দেওয়া</td><td><code>facebook\\</code></td><td>নেই — সাজেশনের “EN” সারি ব্যবহার করুন</td></tr>
+    <tr><td class="bn"><code>X</code> চাপলে</td><td>ৎ</td><td>ক্স</td></tr>
+  </tbody></table>
+  <h3>দুটিতেই একই ফল</h3>
+  <div class="grid" id="aSame"></div>
+</section>
+
+<section id="khipro">
+  <h2>ক্ষিপ্র: Shift ছাড়াই সব বর্ণ</h2>
+  <p>ক্ষিপ্র একটি “কম্পোজিশনাল” লেআউট — দেখতে ফোনেটিকের মতো, কিন্তু নিয়ম নির্দিষ্ট। <b>Shift কখনো লাগে না</b>; বাড়তি বর্ণের জন্য <kbd>f</kbd> হলো পরিবর্তক কি। স্বরবর্ণ না দিলে পাশাপাশি ব্যঞ্জন নিজেই যুক্তবর্ণ হয়ে যায়।</p>
+  <div class="cards">
+    <div class="card"><h4>নিয়ম ১: <kbd>f</kbd> = পরিবর্তক</h4><p><code>t</code>=ত, <code>tf</code>=ট, <code>tff</code>=ঠ · <code>d</code>=দ, <code>df</code>=ড, <code>dff</code>=ঢ · <code>s</code>=স, <code>sf</code>=ষ · <code>r</code>=র, <code>rf</code>=ড়, <code>rff</code>=ঢ় · <code>kf</code>=ক্ষ</p></div>
+    <div class="card"><h4>নিয়ম ২: যুক্তবর্ণ নিজে হয়</h4><p><code>kt</code>=ক্ত, <code>ngk</code>=ঙ্ক। তাই “কেমন” লিখতে মাঝে <code>o</code> দিন: <code>kemon</code> (নইলে <code>kemn</code>=কেম্ন)।</p></div>
+    <div class="card"><h4>নিয়ম ৩: <kbd>/</kbd> = ভাঙন ও চন্দ্রবিন্দু</h4><p>ব্যঞ্জনের মাঝে <code>/</code> যুক্তবর্ণ ভাঙে: <code>dhr/m</code>=ধরম। স্বরের পরে <code>/</code> = ঁ: <code>ca/d</code>=চাঁদ।</p></div>
+  </div>
+  <h3>স্বর ও কার</h3>
+  <table class="stack"><thead><tr><th>টাইপ</th><th>শুরুতে</th><th>ব্যঞ্জনের পরে</th></tr></thead><tbody id="kVowels"></tbody></table>
+  <p>কোনো স্বরের পরে <code>f</code> দিলে পূর্ণ স্বরবর্ণ আসে: <code>kif</code> → কই।</p>
+  <h3>ব্যঞ্জন</h3>
+  <div class="grid" id="kCons"></div>
+  <h3>চিহ্ন</h3>
+  <table class="stack"><thead><tr><th>টাইপ</th><th>ফল</th><th>উদাহরণ</th></tr></thead><tbody id="kSym"></tbody></table>
+  <h3>ক্ষিপ্রের নমুনা শব্দ</h3>
+  <div class="grid" id="kEx"></div>
+  <div class="note">সাবধান: ক্ষিপ্রে <code>bh</code> মানে ব+হ (<code>bhalo</code> = বহাল)। ভ লিখতে <code>v</code> বা <code>bf</code>: <code>valw</code> = ভালো। <code>w</code> = ও-কার, তাই ো লিখতে <code>w</code>।</div>
+</section>
+
+<section id="jatiyo">
+  <h2>জাতীয় (ন্যাশনাল): বিজয়-অবস্থানের ফিক্সড কিবোর্ড</h2>
+  <p>প্রতিটি কি-তে নির্দিষ্ট বর্ণ — <kbd>j</kbd>=ক, <kbd>k</kbd>=ত, <kbd>f</kbd>=া, <kbd>d</kbd>=ি। উপরের প্লেগ্রাউন্ডে “জাতীয়” বেছে পুরো কিবোর্ড ম্যাপ দেখুন ও অনুশীলন করুন।</p>
+  <div class="cards">
+    <div class="card"><h4>হসন্ত / যুক্তবর্ণ: <kbd>g</kbd></h4><p>দুই ব্যঞ্জনের মাঝে <kbd>g</kbd>: <code>ngjsV</code> → স্কুল। <kbd>G</kbd> = দাঁড়ি (।)।</p></div>
+    <div class="card"><h4>রেফ: <kbd>A</kbd> পরে</h4><p>ব্যঞ্জন লিখে তারপর <kbd>A</kbd>: <code>jmA</code> → কর্ম। র-ফলা <kbd>z</kbd>, য-ফলা <kbd>Z</kbd>: <code>rzKm</code> → প্রথম।</p></div>
+    <div class="card"><h4>পূর্ণ স্বরবর্ণ: <kbd>g</kbd> + কার</h4><p><code>gf</code>=আ, <code>gd</code>=ই, <code>gs</code>=উ, <code>gc</code>=এ, <code>gC</code>=ঐ, <code>F</code>=অ, <code>x</code>=ও।</p></div>
+  </div>
+  <h3>মডার্ন বনাম ট্র্যাডিশনাল স্টাইল</h3>
+  <table class="stack"><thead><tr><th>শব্দ</th><th>মডার্ন (ডিফল্ট): আগে ব্যঞ্জন</th><th>ট্র্যাডিশনাল: আগে কার</th></tr></thead>
+  <tbody>
+    <tr><td class="bn">কেমন</td><td><code>jcmb</code></td><td><code>cjmb</code></td></tr>
+    <tr><td class="bn">কি / কো</td><td><code>jd</code> / <code>jcf</code></td><td><code>dj</code> / <code>cjf</code></td></tr>
+  </tbody></table>
+  <p>সেটিংস → “Traditional typing (Jatiyo/Probhat)” টিক দিলে ট্র্যাডিশনাল চালু হয়। ো = <code>c</code>+ব্যঞ্জন+<code>f</code>-এর মতো দুই কি মিলে হয়, ৌ = ে + <code>X</code>।</p>
+  <h3>অনুশীলন শব্দ</h3>
+  <div class="chips" id="jPractice"></div>
+</section>
+
+<section id="probhat">
+  <h2>প্রভাত: ধ্বনি-কাছাকাছি ফিক্সড কিবোর্ড</h2>
+  <p>প্রভাতে কি-গুলো ইংরেজি অক্ষরের কাছাকাছি উচ্চারণে সাজানো: <kbd>k</kbd>=ক, <kbd>K</kbd>=খ, <kbd>b</kbd>=ব, <kbd>B</kbd>=ভ। হসন্ত <kbd>/</kbd>।</p>
+  <div class="cards">
+    <div class="card"><h4>কার</h4><p><kbd>a</kbd>=া, <kbd>i</kbd>=ি, <kbd>e</kbd>=ী, <kbd>u</kbd>=ু, <kbd>w</kbd>=ূ, <kbd>[</kbd>=ে, <kbd>{</kbd>=ৈ, <kbd>]</kbd>=ো, <kbd>}</kbd>=ৌ, <kbd>&lt;</kbd>=ৃ</p></div>
+    <div class="card"><h4>স্বরবর্ণ</h4><p><kbd>A</kbd>=অ, <kbd>v</kbd>=আ, <kbd>I</kbd>=ই, <kbd>E</kbd>=ঈ, <kbd>U</kbd>=উ, <kbd>W</kbd>=ঊ, <kbd>y</kbd>=এ, <kbd>Y</kbd>=ঐ, <kbd>o</kbd>=ও, <kbd>O</kbd>=ঔ, <kbd>V</kbd>=ঋ</p></div>
+    <div class="card"><h4>চিহ্ন</h4><p><kbd>L</kbd>=ং, <kbd>H</kbd>=ঃ, <kbd>&gt;</kbd>=ঁ, <kbd>*</kbd>=ৎ, <kbd>.</kbd>=।, <kbd>$</kbd>=৳, <kbd>|</kbd>+ব্যঞ্জন = রেফ (বর্ণের বাড়তি সুবিধা)</p></div>
+  </div>
+  <h3>অনুশীলন শব্দ</h3>
+  <div class="chips" id="pPractice"></div>
+</section>
+
+<section id="help">
+  <h2>সমস্যা ও সমাধান</h2>
+  <table class="stack"><thead><tr><th>সমস্যা</th><th>সমাধান</th></tr></thead><tbody>
+    <tr><td>ইংরেজি লিখতে পারছি না</td><td>আইকনে বাম-ক্লিক করুন (আইকন “EN” হবে), বা হটকি চাপুন। পুরোপুরি ইংরেজি কিবোর্ডে যেতে <kbd>Win</kbd>+<kbd>Space</kbd> → ENG।</td></tr>
+    <tr><td>VS Code/অন্য অ্যাপে Ctrl+Space কাজ করে না</td><td>ডান-ক্লিক → সেটিংস → “Bangla / English switch key” থেকে F12 বা Ctrl+Alt+B বাছুন।</td></tr>
+    <tr><td>সাজেশন তালিকা আসছে না</td><td>শুধু বর্ণ ও অভ্র ফোনেটিকে আসে। ডান-ক্লিক মেনুতে “শব্দ সাজেশন” টিক আছে কি না দেখুন।</td></tr>
+    <tr><td>ভুল শব্দ শিখে ফেলেছে</td><td>সেটিংস → “Clear learned words”।</td></tr>
+    <tr><td>প্রথম শব্দটাই বসে যাক চাই (অভিধানের শব্দ নয়)</td><td>সেটিংসে “Keep exact phonetic output first” চালু করুন।</td></tr>
+    <tr><td>তালিকার লেখা ছোট / অন্ধকার থিম চাই</td><td>সেটিংস → Suggestion window → Theme (Light/Dark) ও Text size।</td></tr>
+    <tr><td>ইনস্টলের পর কিছু অ্যাপে পুরোনো আচরণ</td><td>অ্যাপটি বন্ধ করে আবার খুলুন; DLL বদলাতে কখনো রিস্টার্ট লাগে।</td></tr>
+  </tbody></table>
+</section>
+
+<section id="files">
+  <h2>সেটিংস ও ফাইল কোথায় থাকে</h2>
+  <table class="stack"><thead><tr><th>কী</th><th>অবস্থান</th></tr></thead><tbody>
+    <tr><td>সব সেটিংস</td><td><code>HKEY_CURRENT_USER\Software\BornoTSF</code></td></tr>
+    <tr><td>শব্দ-অভিধান (সাজেশন)</td><td><code>C:\ProgramData\BornoTSF\dictionaries\words.txt</code> (নিজের কপি রাখতে চাইলে <code>%APPDATA%\BornoTSF\dictionaries\words.txt</code>)</td></tr>
+    <tr><td>শেখা শব্দ</td><td><code>%APPDATA%\BornoTSF\learned-words.tsv</code></td></tr>
+    <tr><td>অটো-কারেক্ট</td><td><code>%APPDATA%\BornoTSF\dictionaries\ac.json</code></td></tr>
+    <tr><td>এই টিউটোরিয়াল</td><td>মেনু → “টিউটোরিয়াল ও কিম্যাপ”, অথবা Start মেনু → BornoTSF Tutorial</td></tr>
+  </tbody></table>
+  <p class="legend">এই পাতার সব উদাহরণ BornoTSF-এর আসল পার্সার চালিয়ে নেওয়া। অভিধান: Avro/OpenBangla (MPL-2.0/GPL-3.0); শব্দ-হার: FrequencyWords (CC BY-SA 4.0)।</p>
+</section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// Borno Phonetic — JavaScript port of BornoPhonetic.hpp (BornoTSF, GPL-3.0) for the tutorial's practice box.
+// Auto-correct (ac.json) is not applied here.
+const BORNO_MAPS = {"symbol_map": {"ng": "ং", "TH": "ৎ", "X": "ৎ", "t``": "ৎ", "xx": "ঁ", "::": "ঃ"}, "initial_map": {"a": "আ", "A": "আ", "i": "ই", "I": "ঈ", "u": "উ", "U": "ঊ", "e": "এ", "E": "এ", "o": "অ", "O": "ও", "OI": "ঐ", "OU": "ঔ"}, "after_vowel_map": {"a": "আ", "A": "আ", "i": "ই", "I": "ঈ", "u": "উ", "U": "ঊ", "e": "এ", "E": "এ", "o": "অ", "O": "ও", "OI": "ঐ", "OU": "ঔ"}, "vowel_signs_map": {"a": "া", "A": "া", "i": "ি", "I": "ী", "u": "ু", "U": "ূ", "e": "ে", "E": "ে", "o": "", "O": "ো", "OI": "ৈ", "OU": "ৌ"}, "consonants_map": {"k": "ক", "kh": "খ", "g": "গ", "G": "গ", "gh": "ঘ", "Gh": "ঘ", "Ng": "ঙ", "NG": "ঞ", "c": "চ", "ch": "ছ", "j": "জ", "J": "জ", "jh": "ঝ", "t": "ত", "th": "থ", "T": "ট", "Th": "ঠ", "d": "দ", "dh": "ধ", "D": "ড", "Dh": "ঢ", "n": "ন", "N": "ণ", "p": "প", "ph": "ফ", "f": "ফ", "b": "ব", "bh": "ভ", "v": "ভ", "m": "ম", "z": "য", "y": "য়", "Y": "য়", "r": "র", "R": "ড়", "Rh": "ঢ়", "l": "ল", "s": "স", "S": "শ", "sh": "শ", "Sh": "ষ", "SH": "ষ", "h": "হ", "H": "হ", "q": "ক", "x": "ক্স"}, "conjuncts_map": {"kkhN": "ক্ষ্ণ", "kShN": "ক্ষ্ণ", "kkhm": "ক্ষ্ম", "kShm": "ক্ষ্ম", "kxN": "ক্ষ্ণ", "kxm": "ক্ষ্ম", "kkh": "ক্ষ", "kSh": "ক্ষ", "ksh": "ক্শ", "kx": "ক্ষ", "kk": "ক্ক", "kT": "ক্ট", "kt": "ক্ত", "km": "ক্ম", "kl": "ক্ল", "ks": "ক্স", "ghn": "ঘ্ন", "Ghn": "ঘ্ন", "gdh": "গ্ধ", "Gdh": "গ্ধ", "gN": "গ্ণ", "GN": "গ্ণ", "gn": "গ্ন", "Gn": "গ্ন", "gm": "গ্ম", "Gm": "গ্ম", "gl": "গ্ল", "Gl": "গ্ল", "gg": "জ্ঞ", "GG": "জ্ঞ", "Gg": "জ্ঞ", "gG": "জ্ঞ", "nch": "ঞ্ছ", "njh": "ঞ্ঝ", "ndh": "ন্ধ", "nTh": "ন্ঠ", "nth": "ন্থ", "nj": "ঞ্জ", "nn": "ন্ন", "nm": "ন্ম", "nd": "ন্দ", "nT": "ন্ট", "nD": "ন্ড", "nt": "ন্ত", "ns": "ন্স", "nc": "ঞ্চ", "NgkSh": "ঙ্ক্ষ", "Ngkkh": "ঙ্ক্ষ", "NGch": "ঞ্ছ", "Nggh": "ঙ্ঘ", "Ngkh": "ঙ্খ", "NGjh": "ঞ্ঝ", "ngOI": "ঙ্গৈ", "ngOU": "ঙ্গৌ", "Ngkx": "ঙ্ক্ষ", "NGc": "ঞ্চ", "ngh": "ঙ্ঘ", "ngH": "ংহ", "Ngk": "ঙ্ক", "Ngx": "ঙ্ক্ষ", "Ngg": "ঙ্গ", "Ngm": "ঙ্ম", "NGj": "ঞ্জ", "NTh": "ণ্ঠ", "nkh": "ঙ্খ", "ngo": "ঙ্গ", "nga": "ঙ্গা", "ngi": "ঙ্গি", "ngI": "ঙ্গী", "ngu": "ঙ্গু", "ngU": "ঙ্গূ", "nge": "ঙ্গে", "ngO": "ঙ্গো", "NDh": "ণ্ঢ", "nsh": "নশ", "Ngr": "ঙ্র", "NGr": "ঞ্র", "Ng": "ঙ", "NG": "ঞ", "nk": "ঙ্ক", "NN": "ণ্ণ", "Nn": "ণ্ণ", "Nm": "ণ্ম", "NT": "ণ্ট", "ND": "ণ্ড", "cNG": "চ্ঞ", "cch": "চ্ছ", "cc": "চ্চ", "jjh": "জ্ঝ", "jNG": "জ্ঞ", "jj": "জ্জ", "tth": "ত্থ", "tn": "ত্ন", "tm": "ত্ম", "tt": "ত্ত", "TT": "ট্ট", "Tm": "ট্ম", "dhn": "ধ্ন", "dhm": "ধ্ম", "dgh": "দ্ঘ", "ddh": "দ্ধ", "dbh": "দ্ভ", "dv": "দ্ভ", "dm": "দ্ম", "dg": "দ্গ", "dd": "দ্দ", "DD": "ড্ড", "phl": "ফ্ল", "pT": "প্ট", "pt": "প্ত", "pn": "প্ন", "pp": "প্প", "pl": "প্ল", "ps": "প্স", "fl": "ফ্ল", "bdh": "ব্ধ", "bhl": "ভ্ল", "bj": "ব্জ", "bd": "ব্দ", "bb": "ব্ব", "bl": "ব্ল", "vl": "ভ্ল", "mth": "ম্থ", "mph": "ম্ফ", "mbh": "ম্ভ", "mpl": "মপ্ল", "mn": "ম্ন", "mp": "ম্প", "mv": "ম্ভ", "mm": "ম্ম", "ml": "ম্ল", "mb": "ম্ব", "mf": "ম্ফ", "Rg": "ড়্গ", "oZ": "অ্য", "lbh": "ল্ভ", "ldh": "ল্ধ", "lkh": "ল্খ", "lgh": "ল্ঘ", "lph": "ল্ফ", "lk": "ল্ক", "lg": "ল্গ", "lT": "ল্ট", "lD": "ল্ড", "lp": "ল্প", "lv": "ল্ভ", "lm": "ল্ম", "ll": "ল্ল", "lb": "ল্ব", "shch": "শ্ছ", "Sch": "শ্ছ", "skl": "স্ক্ল", "skh": "স্খ", "sth": "স্থ", "sph": "স্ফ", "shc": "শ্চ", "sht": "শ্ত", "shn": "শ্ন", "shm": "শ্ম", "spl": "স্প্ল", "shl": "শ্ল", "sk": "স্ক", "Sc": "শ্চ", "sT": "স্ট", "st": "স্ত", "sn": "স্ন", "sp": "স্প", "sf": "স্ফ", "sm": "স্ম", "sl": "স্ল", "ShTh": "ষ্ঠ", "Shph": "ষ্ফ", "Shk": "ষ্ক", "ShT": "ষ্ট", "ShN": "ষ্ণ", "Shp": "ষ্প", "Shf": "ষ্ফ", "Shm": "ষ্ম", "SHTh": "ষ্ঠ", "SHph": "ষ্ফ", "SHk": "ষ্ক", "SHT": "ষ্ট", "SHN": "ষ্ণ", "SHp": "ষ্প", "SHf": "ষ্ফ", "SHm": "ষ্ম", "Sn": "শ্ন", "Sm": "শ্ম", "Sl": "শ্ল", "hN": "হ্ণ", "hn": "হ্ন", "hm": "হ্ম", "hl": "হ্ল"}, "diacritics_map": {"^`": "^", ":`": ":", ",,": "্", ",.": "্‌", ",..": "্‍", "a`": "া", "i`": "ি", "I`": "ী", "u`": "ু", "U`": "ূ", "e`": "ে", "o`": "", "O`": "ো", "OI`": "ৈ", "OU`": "ৌ", "rri`": "ৃ", "./": "়"}, "punctuations_map": {"`": "", "``": "`", ".": "।", "..": "।।", "...": "...", "$$": "$", ",": ",", "$": "৳", "$%": "₹"}, "phola_map": {"y": "য", "z": "য", "Z": "য", "r": "র", "w": "ব"}, "reph_map": {"rr": "র্"}, "digits_map": {".1": ".১", ".2": ".২", ".3": ".৩", ".4": ".৪", ".5": ".৫", ".6": ".৬", ".7": ".৭", ".8": ".৮", ".9": ".৯", ".0": ".০", "1": "১", "2": "২", "3": "৩", "4": "৪", "5": "৫", "6": "৬", "7": "৭", "8": "৮", "9": "৯", "0": "০"}};
+const BornoPhonetic = (() => {
+  const M = BORNO_MAPS, HOS = "\u09CD", ZWJ = "\u200D";
+  const keys = new Set(); let maxLen = 3;
+  for (const name in M) for (const k in M[name]) { keys.add(k); if (k.length > maxLen) maxLen = k.length; }
+  keys.add("rri");
+  const keep = new Set("aAoOiIuUdDgGjJnNrRsStTyYzZhHxX".split(""));
+  const caseHandle = s => s.split("").map(c => (!keep.has(c) && c >= "A" && c <= "Z") ? c.toLowerCase() : c).join("");
+  function tokenize(sv) {
+    const t = []; let i = 0;
+    while (i < sv.length) {
+      let matched = false;
+      for (let l = maxLen; l > 0; --l) {
+        if (i + l > sv.length) continue;
+        const seg = sv.substr(i, l);
+        if (!keys.has(seg)) continue;
+        if (l > 2 && seg[seg.length - 1] === "r" && i + l + 2 <= sv.length && sv[i + l] === "r" && sv[i + l + 1] === "i") {
+          const sh = sv.substr(i, l - 1);
+          if (keys.has(sh)) { t.push(sh); i += l - 1; matched = true; break; }
+        }
+        if (l > 1 && seg[seg.length - 1] === "T" && i + l < sv.length && sv[i + l] === "H") {
+          const sh = sv.substr(i, l - 1);
+          if (keys.has(sh)) { t.push(sh); i += l - 1; matched = true; break; }
+        }
+        t.push(seg); i += l; matched = true; break;
+      }
+      if (!matched) { t.push(sv[i]); i += 1; }
+    }
+    return t;
+  }
+  const has = (m, k) => Object.prototype.hasOwnProperty.call(M[m], k);
+  function parseSegment(input) {
+    if (!input) return "";
+    const tokens = tokenize(caseHandle(input));
+    let out = "", last = "START";
+    for (let i = 0; i < tokens.length; ++i) {
+      const tk = tokens[i];
+      if (tk === " ") { out += " "; last = "START"; continue; }
+      if (tk === "w") {
+        if (last === "CONS") { out += HOS + M.phola_map.w; last = "CONS"; }
+        else if (last === "SYM") { out += M.phola_map.w; last = "CONS"; }
+        else {
+          if (tokens[i + 1] === "a") { out += "ওয়া"; i++; }
+          else if (tokens[i + 1] === "e") { out += "ওয়ে"; i++; }
+          else out += "ও";
+          last = "VOWEL";
+        }
+        continue;
+      }
+      if (tk === "x") { out += (last === "START") ? "এক্স" : "ক্স"; last = "CONS"; continue; }
+      if (tk === "rri") {
+        const nextTick = tokens[i + 1] === "`";
+        if (nextTick) out += "ৃ"; else if (last !== "CONS") out += "ঋ"; else out += "ৃ";
+        last = "VOWEL"; continue;
+      }
+      if (has("symbol_map", tk)) { out += M.symbol_map[tk]; last = "SYM"; continue; }
+      if (has("digits_map", tk)) { out += M.digits_map[tk]; last = "OTHER"; continue; }
+      if (has("punctuations_map", tk)) { out += M.punctuations_map[tk]; last = "OTHER"; continue; }
+      if (has("reph_map", tk)) {
+        if (last === "CONS") { out += HOS + M.consonants_map.r + M.consonants_map.r; last = "CONS"; }
+        else {
+          let cond = false;
+          if (i + 1 < tokens.length) {
+            const n = tokens[i + 1];
+            if (!has("initial_map", n) && n !== "r" && n !== "R") cond = true;
+          }
+          if (cond) { out += M.reph_map[tk]; last = "OTHER"; } else { out += "রর"; last = "CONS"; }
+        }
+        continue;
+      }
+      if (has("diacritics_map", tk)) {
+        out += M.diacritics_map[tk];
+        last = (tk === ",," || tk === ",." || tk === ",..") ? "CONS" : "VOWEL";
+        continue;
+      }
+      if (has("conjuncts_map", tk)) { out += M.conjuncts_map[tk]; last = "CONS"; continue; }
+      if (has("phola_map", tk)) {
+        const ph = M.phola_map[tk];
+        if (last === "CONS") {
+          if (tk === "y" || tk === "z" || tk === "Z") {
+            const prevR = i > 0 && tokens[i - 1] === "r";
+            if (prevR) {
+              let special = false;
+              if (i >= 2) {
+                const p2 = tokens[i - 2];
+                if ((has("consonants_map", p2) || has("conjuncts_map", p2)) && !["r", "y", "w", "x"].includes(p2)) special = true;
+              }
+              out += special ? HOS + ph : ZWJ + HOS + ph;
+            } else out += HOS + ph;
+          } else if (tk === "r") {
+            const ra = HOS + ph;
+            if (out.endsWith(ra)) out += M.consonants_map.r; else out += ra;
+          } else out += HOS + ph;
+        } else {
+          if (tk === "r") out += M.consonants_map.r;
+          else if (tk === "R") out += M.consonants_map.R;
+          else if (tk === "y" || tk === "Y") out += M.consonants_map.y;
+          else if (tk === "z" || tk === "Z") out += M.consonants_map.z;
+        }
+        last = "CONS"; continue;
+      }
+      if (has("consonants_map", tk)) { out += M.consonants_map[tk]; last = "CONS"; continue; }
+      if (has("initial_map", tk)) {
+        if (last === "CONS") { if (tk !== "o") out += (M.vowel_signs_map[tk] || ""); }
+        else if (last === "VOWEL") { out += (tk === "o") ? "ও" : (M.after_vowel_map[tk] || ""); }
+        else out += M.initial_map[tk];
+        last = "VOWEL"; continue;
+      }
+      out += tk; last = "OTHER";
+    }
+    return out;
+  }
+  function parse(fixed) {
+    if (!fixed) return "";
+    const pos = fixed.indexOf("\\");
+    if (pos >= 0) {
+      let k = 0; while (pos + k < fixed.length && fixed[pos + k] === "\\") k++;
+      const left = fixed.substr(0, pos), right = fixed.substr(pos + k);
+      const bs = n => "\\".repeat(n);
+      const tail = right ? parse(right) : "";
+      switch (k) {
+        case 1: return parseSegment(left) + "\\" + tail;
+        case 2: return left + tail;
+        case 3: return left + "\\" + tail;
+        case 4: return parseSegment(left) + "\\\\" + tail;
+        default: return (k % 2 === 1) ? left + bs((k - 1) / 2) + tail : parseSegment(left) + bs(k / 2) + tail;
+      }
+    }
+    return parseSegment(fixed);
+  }
+  return { parse };
+})();
+if (typeof module !== "undefined") module.exports = BornoPhonetic;
+
+</script>
+<script>
+{
+const FIXED = {"jatiyo": {"common": [["\"", "`"], ["~", "“"], ["\\$", "৳"], ["&", "ঁ"], ["1", "১"], ["2", "২"], ["3", "৩"], ["4", "৪"], ["5", "৫"], ["6", "৬"], ["7", "৭"], ["8", "৮"], ["9", "৯"], ["0", "০"], ["\\\\", "ৎ"], ["\\|", "ঃ"], ["g“", "~‌"], ["gg", "্‌"], ["vZ", "র‍্য"], ["g1", "৴"], ["g!", "ঀ"], ["g2", "৵"], ["g3", "৶"], ["g#", "ঽ"], ["g4", "৷"], ["g\\$", "৲"], ["g5", "৸"], ["g%", "ৄ"], ["g6", "ৠ"], ["g\\^", "ৠ"], ["g7", "৺"], ["g&", "ৼ"], ["g8", "ৡ"], ["g\\*", "ৣ"], ["g9", "ঌ"], ["g\\(", "ৢ"], ["g0", "৹"], ["g\\)", "৽"], ["g-", "×"], ["g_", "÷"], ["gG", "॥"], ["g,", "ৰ"], ["g\\.", "ৱ"], ["gf", "আ"], ["gs", "উ"], ["gx", "ো"], ["gX", "ঔ"], ["gc", "এ"], ["gC", "ঐ"], ["ga", "ঋ"], ["gS", "ঊ"], ["gd", "ই"], ["gD", "ঈ"], ["Ff", "আ"], ["F", "অ"], ["q", "ঙ"], ["Q", "ং"], ["w", "য"], ["W", "য়"], ["e", "ড"], ["E", "ঢ"], ["r", "প"], ["R", "ফ"], ["t", "ট"], ["T", "ঠ"], ["y", "চ"], ["Y", "ছ"], ["u", "জ"], ["U", "ঝ"], ["i", "হ"], ["I", "ঞ"], ["o", "গ"], ["O", "ঘ"], ["p", "ড়"], ["P", "ঢ়"], ["h", "ব"], ["H", "ভ"], ["j", "ক"], ["J", "খ"], ["k", "ত"], ["K", "থ"], ["l", "দ"], ["L", "ধ"], ["v", "র"], ["V", "ল"], ["b", "ন"], ["B", "ণ"], ["n", "স"], ["N", "ষ"], ["m", "ম"], ["M", "শ"], ["sz", "্রু"], ["Sz", "্রূ"], ["z", "্র"], ["SZ", "্যূ"], ["sZ", "্যু"], ["Z", "্য"], ["G", "।"], ["g", "্"], ["([dcC][ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])A", "র্$1"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])A", "র্$1"], ["([ক-হড়ঢ়য়])A", "র্$1"], ["A", "র্"]], "traditional": [["c([ক-হড়ঢ়য়])f", "$1ো"], ["c([ক-হড়ঢ়য়])X", "$1ৌ"], ["f", "া"], ["ঁ([া])", "$1ঁ"], ["c([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])", "$1ে"], ["c([ক-হড়ঢ়য়])", "$1ে"], ["C([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])", "$1ৈ"], ["C([ক-হড়ঢ়য়])", "$1ৈ"], ["d([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])", "$1ি"], ["d([ক-হড়ঢ়য়])", "$1ি"]], "modern": [["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])cf", "$1ো"], ["([ক-হড়ঢ়য়])cf", "$1ো"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])cX", "$1ৌ"], ["([ক-হড়ঢ়য়])cX", "$1ৌ"], ["f", "া"], ["ঁ([া])", "$1ঁ"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])c", "$1ে"], ["([ক-হড়ঢ়য়])c", "$1ে"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])C", "$1ৈ"], ["([ক-হড়ঢ়য়])C", "$1ৈ"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])d", "$1ি"], ["([ক-হড়ঢ়য়])d", "$1ি"]], "tail": [["a", "ৃ"], ["s", "ু"], ["S", "ূ"], ["D", "ী"], ["x", "ও"], ["X", "ৗ"], ["c", "ে"], ["C", "ৈ"], ["d", "ি"], ["([ািীুূৃেৈোৌ])্র", "্র$1"], ["([ািীুূৃেৈোৌ])্য", "্য$1"]]}, "probhat": {"common": [["\"", "”"], ["~", "“"], ["\\$", "৳"], ["&", "ঞ"], [">", "ঁ"], ["<", "ৃ"], ["\\*", "ৎ"], ["\\.", "।"], ["1", "১"], ["2", "২"], ["3", "৩"], ["4", "৪"], ["5", "৫"], ["6", "৬"], ["7", "৭"], ["8", "৮"], ["9", "৯"], ["0", "০"], ["/a", "আ"], ["/u", "উ"], ["/o", "ও"], ["/\\}", "ঔ"], ["\\/\\[", "এ"], ["\\/\\{", "ঐ"], ["/,", "ঋ"], ["/w", "ঊ"], ["/e", "ঈ"], ["/i", "ই"], ["Aa", "আ"], ["A", "অ"], ["q", "দ"], ["Q", "ধ"], ["w", "ূ"], ["W", "ঊ"], ["e", "ী"], ["E", "ঈ"], ["r", "র"], ["R", "ড়"], ["t", "ট"], ["T", "ঠ"], ["y", "এ"], ["Y", "ঐ"], ["u", "ু"], ["U", "উ"], ["I", "ই"], ["o", "ও"], ["O", "ঔ"], ["p", "প"], ["P", "ফ"], ["h", "হ"], ["H", "ঃ"], ["j", "জ"], ["J", "ঝ"], ["k", "ক"], ["K", "খ"], ["l", "ল"], ["L", "ং"], ["v", "আ"], ["V", "ঋ"], ["b", "ব"], ["B", "ভ"], ["n", "ন"], ["N", "ণ"], ["m", "ম"], ["M", "ঙ"], ["z", "য়"], ["Z", "য"], ["G", "ঘ"], ["g", "গ"], ["/", "্"], ["([i\\[\\{][ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])\\|", "র্$1"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])\\|", "র্$1"], ["([ক-হড়ঢ়য়])\\|", "র্$1"], ["\\|", "র্"], ["A", "অ"], ["f", "ত"], ["F", "থ"]], "traditional": [["\\[([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])a", "$1ো"], ["\\[([ক-হড়ঢ়য়])a", "$1ো"], ["\\[([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])\\}", "$1ৌ"], ["\\[([ক-হড়ঢ়য়])\\}", "$1ৌ"], ["\\[([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])", "$1ে"], ["\\[([ক-হড়ঢ়য়])", "$1ে"], ["\\{([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])", "$1ৈ"], ["\\{([ক-হড়ঢ়য়])", "$1ৈ"], ["i([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])", "$1ি"], ["i([ক-হড়ঢ়য়])", "$1ি"]], "modern": [["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])\\[a", "$1ো"], ["([ক-হড়ঢ়য়])\\[a", "$1ো"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])\\[\\}", "$1ৌ"], ["([ক-হড়ঢ়য়])\\[\\}", "$1ৌ"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])\\[", "$1ে"], ["([ক-হড়ঢ়য়])\\[", "$1ে"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])\\{", "$1ৈ"], ["([ক-হড়ঢ়য়])\\{", "$1ৈ"], ["([ক-হড়ঢ়য়]্[ক-হড়ঢ়য়])i", "$1ি"], ["([ক-হড়ঢ়য়])i", "$1ি"]], "tail": [["a", "া"], ["s", "স"], ["S", "ষ"], ["d", "ড"], ["D", "ঢ"], ["x", "শ"], ["X", "ঢ়"], ["\\]", "ো"], ["\\}", "ৌ"], ["c", "চ"], ["C", "ছ"], ["\\[", "ে"], ["\\{", "ৈ"], ["i", "ি"], ["([ািীুূৃেৈোৌ])্র", "্র$1"], ["([ািীুূৃেৈোৌ])্য", "্য$1"]]}};
+const compiled = {};
+function fixedRules(lay, trad){
+  const key = lay + (trad ? 't' : 'm');
+  if (!compiled[key]) {
+    const r = FIXED[lay];
+    compiled[key] = r.common.concat(trad ? r.traditional : r.modern, r.tail).map(([p, s]) => [new RegExp(p, 'g'), s]);
+  }
+  return compiled[key];
+}
+function fixedConv(lay, w, trad){ let o = w; for (const [re, s] of fixedRules(lay, trad)) o = o.replace(re, s); return o; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lay = 'borno';
+function convWord(w){ if (lay === 'borno') return BornoPhonetic.parse(w); return fixedConv(lay, w, $('trad').checked); }
+function convText(t){ return t.split(/(\s+)/).map(p => /^\s*$/.test(p) ? p : convWord(p)).join(''); }
+function render(){ $('out').textContent = convText($('inp').value); }
+const ROWS = [['`1234567890-=', '~!@#$%^&*()_+', 'r1'], ['qwertyuiop[]\\', 'QWERTYUIOP{}|', 'r2'], ["asdfghjkl;'", 'ASDFGHJKL:"', 'r3'], ['zxcvbnm,./', 'ZXCVBNM<>?', 'r4']];
+function single(ch){ const v = lay === 'borno' ? BornoPhonetic.parse(ch) : fixedConv(lay, ch, false); return v === ch ? '' : v; }
+function drawKb(){
+  let h = '';
+  for (const [n, s, cls] of ROWS) {
+    h += '<div class="row ' + cls + '">';
+    if (cls === 'r3' || cls === 'r4') h += '<div class="k sp"></div>';
+    for (let i = 0; i < n.length; i++) {
+      const a = single(n[i]), b = single(s[i]);
+      h += '<div class="k" data-k="' + esc(n[i]) + '"><span class="l">' + esc(n[i].toUpperCase()) + '</span>' + (b && b !== a ? '<span class="s">' + esc(b) + '</span>' : '') + '<span class="n">' + esc(a) + '</span></div>';
+    }
+    if (cls === 'r3' || cls === 'r4') h += '<div class="k sp"></div>';
+    h += '</div>';
+  }
+  $('kb').innerHTML = h;
+}
+const SHIFTMAP = {}; for (const [n, s] of ROWS) for (let i = 0; i < n.length; i++) SHIFTMAP[s[i]] = n[i];
+$('inp').addEventListener('keydown', e => {
+  if (e.key.length !== 1) return;
+  const base = SHIFTMAP[e.key] || e.key.toLowerCase();
+  const el = document.querySelector('.k[data-k="' + CSS.escape(base) + '"]');
+  if (el) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 160); }
+});
+$('inp').addEventListener('input', render);
+$('trad').addEventListener('change', render);
+const CHIPS = {
+  borno: ['ami tOmake bhalobasi', 'kemon acho?', 'amar sOnar bangla', 'bangladesh', 'caxxd', 'du::kho', 'jagoX', 'dhorrmo', 'swasthZo', 'bidya', 'krriShok', 'facebook\\\\-er', '100$'],
+  jatiyo: ['hfQVflcM', 'Ffmfv', 'jcmb', 'HfVcf', 'ngjsV', 'rzKm', 'jmA', 'hdlZf', 'jaNd', 'gCjZ'],
+  probhat: ['baLlaq[x', 'vmar', 'k[mn', 'Bal]', 's/kul', 'p/rFm', 'kr/m', 'biq/Za', 'k<Si', 'Yk/Z']
+};
+function drawChips(){ $('chips').innerHTML = '<span class="label" style="align-self:center">চেষ্টা করুন:</span>' + CHIPS[lay].map(c => '<button type="button" data-in="' + esc(c) + '">' + esc(c) + '</button>').join(''); }
+function setLayout(l, text){
+  lay = l;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.lay === l)));
+  $('tradWrap').style.display = l === 'borno' ? 'none' : 'block';
+  if (text !== undefined) $('inp').value = text;
+  drawKb(); drawChips(); render();
+}
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button[data-lay]'); if (b) setLayout(b.dataset.lay, CHIPS[b.dataset.lay][0]); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-in]'); if (!b) return;
+  const l = b.dataset.lay || lay;
+  setLayout(l, b.dataset.in);
+  if (b.dataset.lay) document.getElementById('start').scrollIntoView();
+});
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); }
+$('copyOut').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('out').textContent); toast('কপি হয়েছে'); } catch (e) { toast('কপি করা গেল না'); } });
+
+// ---- reference tables, every output computed by the real Borno rules ----
+const P = w => BornoPhonetic.parse(w);
+const V = [['o','অ — শুধু ব্যঞ্জনের পরে কিছু লাগে না','kOtha / kotha'],['a','',''],['i','',''],['I','',''],['u','',''],['U','',''],['e','',''],['O','',''],['OI','',''],['OU','',''],['rri','','']];
+const VEX = {o:'jonmo',a:'kaka',i:'didi',I:'nIl',u:'mukh',U:'sUrrzo',e:'desh',O:'kOthay',OI:'kOI',OU:'mOU',rri:'krriShok'};
+$('bVowels').innerHTML = V.map(([k]) => '<tr><td><code>' + k + '</code></td><td class="bn">' + esc(P(k)) + '</td><td class="bn">' + (k === 'o' ? '(কিছু না)' : esc(P('k' + k).slice(1)) || '—') + '</td><td><code>' + VEX[k] + '</code> → <b>' + esc(P(VEX[k])) + '</b></td></tr>').join('');
+const CONS = ['k','kh','g','gh','Ng','c','ch','j','jh','NG','T','Th','D','Dh','N','t','th','d','dh','n','p','ph','f','b','bh','v','m','z','r','l','S','sh','Sh','s','h','R','Rh','y','x'];
+$('bCons').innerHTML = CONS.map(k => '<div class="cell"><code>' + esc(k) + '</code><span class="bn">' + esc(P(k)) + '</span></div>').join('');
+const SPEC = [['ng','ং','অনুস্বার','rong'],['xx','ঁ','চন্দ্রবিন্দু','caxxd'],['::','ঃ','বিসর্গ','du::kho'],['X','ৎ','খণ্ড-ত (TH বা t`` ও চলে)','jagoX'],['rr','র্','রেফ','dhorrmo'],[',,','্','হসন্ত (জোর করে যুক্ত)','k,,'],['w','ব-ফলা','ব্যঞ্জনের পরে','swadhIn'],['y / Z','য-ফলা','ব্যঞ্জনের পরে','bidya'],['r','র-ফলা','ব্যঞ্জনের পরে','prem'],['.','।','দাঁড়ি','ami.'],['$','৳','টাকা','100$'],['`','','দুই অংশ আলাদা রাখে (k`h = কহ, kh = খ)','k`h'],['1…0','১…০','বাংলা সংখ্যা','2026']];
+$('bSpecial').innerHTML = SPEC.map(([k, r, d, ex]) => '<tr><td><code>' + esc(k) + '</code></td><td class="bn">' + esc(r) + '</td><td>' + esc(d) + '</td><td><code>' + esc(ex) + '</code> → <b>' + esc(P(ex)) + '</b></td></tr>').join('');
+const CONJ = ['kkh','gg','kt','kSh','ndh','nd','nt','Ngk','Ngg','cch','jj','tt','sth','sT','Shk','Sht','mp','mb','ll','hm','bd','pt','dbh','ddh','tth','Shp'];
+$('bConj').innerHTML = CONJ.map(k => '<div class="cell"><code>' + esc(k) + '</code><span class="bn">' + esc(P(k)) + '</span></div>').join('');
+const BPR = ['ami bangla bhalobasi','tumi kemon acho?','amader deshe onek nodi','shikkhok klase poRan','aj akash meghla','bidya otulonIyo sompod'];
+$('bPractice').innerHTML = BPR.map(c => '<button type="button" data-lay="borno" data-in="' + esc(c) + '">' + esc(c) + '</button>').join('');
+const SAME = ['ami','amar','bangladesh','kemon','ekhon','tumi','shikkha','biggan','kOthay','boRo','Thikana','bidZa','swadhIn','krriShok','rokto','100$'];
+$('aSame').innerHTML = SAME.map(k => '<div class="cell"><code>' + esc(k) + '</code><span class="bn">' + esc(P(k)) + '</span></div>').join('');
+
+// Khipro (verified with BornoTSF's Khipro engine)
+const KV = [['o','অ','(কিছু না)'],['a','আ','া'],['i','ই','ি'],['ii','ঈ','ী'],['u','উ','ু'],['uu','ঊ','ূ'],['q','ঋ','ৃ'],['e','এ','ে'],['wi','ঐ','ৈ'],['w','ও','ো'],['wu','ঔ','ৌ'],['ae','অ্যা','্যা']];
+$('kVowels').innerHTML = KV.map(([k, a, b]) => '<tr><td><code>' + k + '</code></td><td class="bn">' + a + '</td><td class="bn">' + b + '</td></tr>').join('');
+const KC = [['k','ক'],['kh','খ'],['g','গ'],['gh / gf','ঘ'],['ng','ঙ'],['c','চ'],['ch / cf','ছ'],['j','জ'],['jh / jf','ঝ'],['mf / nff','ঞ'],['tf','ট'],['tff','ঠ'],['df','ড'],['dff','ঢ'],['nf','ণ'],['t','ত'],['th','থ'],['d','দ'],['dh','ধ'],['n','ন'],['p','প'],['ph / pf','ফ'],['b','ব'],['v / bf','ভ'],['m','ম'],['z','য'],['r','র'],['l','ল'],['sh','শ'],['sf','ষ'],['s','স'],['h','হ'],['y','য়'],['rf','ড়'],['rff','ঢ়'],['kf','ক্ষ'],['zf','্য (য-ফলা)']];
+$('kCons').innerHTML = KC.map(([k, b]) => '<div class="cell"><code>' + k + '</code><span class="bn">' + b + '</span></div>').join('');
+const KS = [['x','ং','baxla → বাংলা'],['oo','ঃ','duookh → দুঃখ'],['/ (স্বরের পরে)','ঁ','ca/d → চাঁদ'],['/ (ব্যঞ্জনের মাঝে)','যুক্তবর্ণ ভাঙে','dhr/m → ধরম'],['rr + ব্যঞ্জন','রেফ','krrm → কর্ম'],['qq','্ (হসন্ত)',''],['.','।','ami. → আমি।'],['..','. (ফুলস্টপ)',''],['.f','॥',''],['$','৳','100$ → ১০০৳']];
+$('kSym').innerHTML = KS.map(([k, r, ex]) => '<tr><td><code>' + esc(k) + '</code></td><td class="bn">' + esc(r) + '</td><td>' + (ex ? '<code>' + esc(ex) + '</code>' : '') + '</td></tr>').join('');
+const KE = [['ami','আমি'],['amar','আমার'],['baxladesh','বাংলাদেশ'],['kemon','কেমন'],['kwthay','কোথায়'],['valw','ভালো'],['tfaka','টাকা'],['dffaka','ঢাকা'],['garfi','গাড়ি'],['shikfa','শিক্ষা'],['bidzfa','বিদ্যা'],['kqpa','কৃপা'],['krrm','কর্ম'],['kif','কই']];
+$('kEx').innerHTML = KE.map(([k, b]) => '<div class="cell"><code>' + k + '</code><span class="bn">' + b + '</span></div>').join('');
+$('jPractice').innerHTML = CHIPS.jatiyo.map(c => '<button type="button" data-lay="jatiyo" data-in="' + esc(c) + '">' + esc(c) + ' → ' + esc(fixedConv('jatiyo', c, false)) + '</button>').join('');
+$('pPractice').innerHTML = CHIPS.probhat.map(c => '<button type="button" data-lay="probhat" data-in="' + esc(c) + '">' + esc(c) + ' → ' + esc(fixedConv('probhat', c, false)) + '</button>').join('');
+
+// sidebar highlight
+const links = [...document.querySelectorAll('nav.side a')];
+const io = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }, {rootMargin: '-30% 0px -60% 0px'});
+document.querySelectorAll('section[id]').forEach(s => io.observe(s));
+
+// download / copy this page
+const pageHtml = () => '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+let dlApi = null;
+if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { dlApi = d; }).catch(() => {});
+$('dlBtn').addEventListener('click', async () => {
+  const html = pageHtml();
+  if (dlApi) {
+    try { await dlApi.save({filename: 'BornoTSF-Tutorial.html', data: html}); toast('ডাউনলোড হয়েছে'); }
+    catch (e) { toast('ডাউনলোড হয়নি — “HTML কপি করুন” চাপুন'); }
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([html], {type: 'text/html'}));
+    const a = document.createElement('a'); a.href = url; a.download = 'BornoTSF-Tutorial.html';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('ডাউনলোড শুরু হয়েছে');
+  } catch (e) { toast('ডাউনলোড বন্ধ — “HTML কপি করুন” চাপুন'); }
+});
+$('cpBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(pageHtml()); toast('পুরো HTML কপি হয়েছে'); } catch (e) { toast('কপি করা গেল না'); } });
+
+setLayout('borno');
+}
+</script>
+</body>
+</html>
